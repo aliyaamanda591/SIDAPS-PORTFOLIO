@@ -59,6 +59,10 @@ b.max,div.max{display:inline-block;padding:3px 10px;border-radius:20px;backgroun
 .profile-name{overflow-wrap:anywhere}
 .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .account-actions button{flex:1 1 132px;min-height:42px;padding:8px 12px;text-align:center}
+.auth-switch{margin:0 0 14px}
+.auth-switch button{min-height:44px}
+.auth-help{margin:6px 0}
+.auth-password-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 </style></head><body><main><div class="m">✨ Sedikit demi sedikit, jadi nyata</div><h1>Milestone</h1><div class="m">Savings goals, tracked simply.</div><div class="m" id="status" role="status">Memuat catatan…</div><div id="sync-actions" aria-label="Tindakan penyimpanan"></div><div id="view"></div><footer class="m" style="text-align:center;margin-top:32px;font-size:10px;opacity:.7">© 2026 SIDAPS</footer></main><nav id="nav" aria-label="Menu"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -144,10 +148,14 @@ function welcome(){
   if(readFailed)return[card(h2('Data akun belum dimuat'),p(authMessage,'note'),
     btn('Coba muat lagi',()=>session&&loadSession(session)),btn('Keluar',logout,'btn ghost'))];
   const needsEmail=!recovery, needsPassword=recovery||authMode!=='reset';
+  const choosingAccount=needsEmail&&['login','signup'].includes(authMode);
+  const newPassword=recovery||authMode==='signup';
   const email=el('input',{type:'email',name:'email',autocomplete:authMode==='reset'?'email':'username',
     autocapitalize:'none',spellcheck:false,placeholder:'nama@email.com',value:authEmail,required:true});
-  const password=el('input',{type:'password',name:'password',autocomplete:authMode==='signup'||recovery?'new-password':'current-password',
-    required:true,minLength:authMode==='signup'||recovery?8:0});
+  const password=el('input',{type:'password',name:'password',autocomplete:newPassword?'new-password':'current-password',
+    required:true,minLength:newPassword?8:0});
+  const passwordHint=el('div',{id:'password-hint',className:'m',textContent:'Minimal 8 karakter.'});
+  if(newPassword)password.setAttribute('aria-describedby',passwordHint.id);
   const message=el('div',{className:'note',textContent:authMessage});
   message.setAttribute('role',authError?'alert':'status');
   const syncEmail=()=>{authEmail=email.value;if(resend)resend.hidden=!(canResend&&email.value.trim());};
@@ -160,16 +168,25 @@ function welcome(){
   },'ghost');
   toggle.setAttribute('aria-controls','auth-password');
   toggle.setAttribute('aria-pressed','false');
-  const submit=btn(recovery?'Simpan password baru':authMode==='signup'?'Daftar akun':authMode==='reset'?'Kirim email reset':'Masuk');
+  const submit=btn(recovery?'Simpan password baru':authMode==='signup'?'Buat akun':authMode==='reset'?'Kirim email reset':'Masuk');
   submit.type='submit';
   const resend=needsEmail&&authMode==='login'?btn('Kirim ulang email verifikasi',()=>run('resend'),'btn ghost'):null;
-  const google=needsEmail&&authMode==='login'?btn('Masuk dengan Google',()=>run('google'),'btn ghost'):null;
+  const google=choosingAccount?btn('Masuk dengan Google',()=>run('google'),'btn ghost'):null;
   if(resend)resend.hidden=!(canResend&&authEmail.trim());
-  const secondary=needsEmail?[btn(authMode==='login'?'Daftar akun':'Kembali ke login',()=>changeAuthMode(authMode==='login'?'signup':'login'),'btn ghost'),
-    ...(authMode==='login'?[btn('Lupa password',()=>changeAuthMode('reset'),'btn ghost')]:[])]:[];
-  const controls=[email,password,toggle,submit,...secondary,...[google,resend].filter(Boolean)];
+  const modeButtons=choosingAccount?[
+    ['login','Masuk ke akun'],['signup','Daftar akun']
+  ].map(([mode,label])=>{
+    const button=btn(label,()=>{if(authMode!==mode)changeAuthMode(mode);},authMode===mode?'on':'');
+    button.setAttribute('aria-pressed',String(authMode===mode));
+    return button;
+  }):[];
+  const secondary=needsEmail&&authMode!=='signup'?btn(authMode==='login'?'Lupa password':'Kembali ke login',
+    ()=>changeAuthMode(authMode==='login'?'reset':'login'),'btn ghost'):null;
+  const controls=[email,password,toggle,submit,...modeButtons,...[google,resend,secondary].filter(Boolean)];
   const form=el('form',{},...(needsEmail?field('Email',email,'auth-email'):[]),
-    ...(needsPassword?[...field('Password',password,'auth-password'),toggle]:[]),message,submit,google,resend,...secondary);
+    ...(needsPassword?[...field(newPassword?'Buat password':'Password',password,'auth-password'),
+      el('div',{className:'auth-password-tools'},toggle,newPassword?passwordHint:null)]:[]),
+    message,submit,google,resend,secondary);
   form.onsubmit=event=>{event.preventDefault();void run(recovery?'recovery':authMode);};
   async function run(action){
     if(busy)return;
@@ -220,7 +237,7 @@ function welcome(){
           return;
         }
         authMode='login';canResend=true;authError=false;
-        authMessage='Jika pendaftaran dapat diproses, periksa email untuk konfirmasi atau minta tautan baru.';
+        authMessage='Periksa kotak masuk atau folder spam. Jika email konfirmasi tersedia, buka tautannya, lalu kembali dan masuk. Kamu juga bisa meminta tautan baru.';
         redraw=true;
       }
     }catch(error){
@@ -234,7 +251,10 @@ function welcome(){
       if(redraw)render();
     }
   }
-  return[card(h2(recovery?'Buat password baru':authMode==='signup'?'Buat akun Milestone':authMode==='reset'?'Lupa password':'Selamat datang kembali'),form)];
+  const hint=authMode==='signup'?'Gunakan email yang bisa kamu buka. Setelah membuat akun, buka tautan konfirmasi dari kotak masuk.':
+    authMode==='reset'?'Gunakan email akun Milestone untuk menerima tautan reset.':'';
+  return[card(h2(recovery?'Buat password baru':authMode==='signup'?'Buat akun Milestone':authMode==='reset'?'Lupa password':'Selamat datang kembali'),
+    choosingAccount?el('div',{className:'seg auth-switch'},...modeButtons):null,!recovery&&hint?p(hint,'m auth-help'):null,form)];
 }
 
 const clone=value=>JSON.parse(JSON.stringify(value));

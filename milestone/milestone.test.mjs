@@ -153,10 +153,16 @@ test('HTML disajikan di localhost, ruang backup tidak ikut disajikan', async () 
 });
 test('daftar, kirim ulang verifikasi, redirect, dan cegah kirim ulang berulang', async () => {
   const app=await setup();
+  const switcher=app.button('Daftar akun');
+  assert.equal(switcher.parent.className,'seg auth-switch');
   app.button('Daftar akun').onclick();
+  assert.ok(app.button('Buat akun'));
+  assert.ok(app.button('Masuk dengan Google'));
+  assert.equal(app.field('auth-password').attributes['aria-describedby'],'password-hint');
   app.field('auth-email').value='a@example.test';
   app.field('auth-password').value='contoh-aman';
   await app.submit();
+  assert.match(app.run('authMessage'),/kotak masuk atau folder spam/);
   app.button('Kirim ulang email verifikasi').onclick();
   await delay();
   app.button('Kirim ulang email verifikasi').onclick();

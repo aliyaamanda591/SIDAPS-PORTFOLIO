@@ -21,8 +21,8 @@ Saat URL publik dipilih, tambahkan origin HTTPS final dan URL redirect yang sesu
 
 ## Menyiapkan hosting publik
 
-1. Gunakan arsip hosting yang berisi `index.html`, atau salin `Milestone-Supabase-v1.2.html` sebagai `index.html`. Pilih hosting statis yang mendukung HTTPS. Publikasikan folder tersebut setelah mendapat persetujuan.
-2. Atur **Site URL** ke alamat HTTPS final di Supabase. Masukkan URL persis yang digunakan aplikasi ke **Redirect URLs**, termasuk path jika ada. Jika publik membuka root, gunakan URL root dengan garis miring akhir. Pertahankan URL pengembangan bila masih dipakai.
+1. Milestone tersedia sebagai aset statis di [Cloudflare Workers](https://milestone-savings.sidaps.workers.dev/). Untuk pembaruan, siapkan direktori yang hanya berisi `index.html` dari paket hosting dan deploy ke Worker `milestone-savings`.
+2. Di Supabase **Authentication → URL Configuration**, tambahkan `https://milestone-savings.sidaps.workers.dev/` ke **Redirect URLs** sebelum menguji tautan email dan Google pada hosting. Pertahankan URL localhost untuk pengujian lokal. Atur **Site URL** ke alamat publik tersebut setelah menyetujui URL final. Jika Google dipakai, tambahkan juga origin `https://milestone-savings.sidaps.workers.dev` di OAuth Client Google.
 3. Pertahankan verifikasi email. Konfigurasikan SMTP produksi agar pengunjung di luar tim Supabase dapat menerima tautan. Uji template daftar dan recovery, asal pengiriman, batas pengiriman, serta tautan pada browser/HP sebelum membagikan alamat.
 4. Periksa RLS di `public.milestone_data`. SELECT, INSERT, UPDATE, dan DELETE harus dibatasi sesuai kepemilikan akun (`auth.uid() = user_id`, termasuk `WITH CHECK` untuk penulisan). Browser hanya memakai publishable key. Uji akses dengan dua akun berbeda pada lingkungan pengujian yang diizinkan.
 
