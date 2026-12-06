@@ -126,6 +126,7 @@ async function signInWithGoogle(){
   location.assign(authorize.href);
 }
 function changeAuthMode(mode){
+  authEmail=$('auth-email')?.value.trim()??authEmail;
   authMode=mode;authMessage='';authError=false;render();
   $('auth-email')?.focus();
 }
@@ -135,12 +136,15 @@ function welcome(){
   if(readFailed)return[card(h2('Data akun belum dimuat'),p(authMessage,'note'),
     btn('Coba muat lagi',()=>session&&loadSession(session)),btn('Keluar',logout,'btn ghost'))];
   const needsEmail=!recovery, needsPassword=recovery||authMode!=='reset';
-  const email=el('input',{type:'email',autocomplete:'email',placeholder:'nama@email.com',value:authEmail,required:true});
-  const password=el('input',{type:'password',autocomplete:authMode==='signup'||recovery?'new-password':'current-password',
+  const email=el('input',{type:'email',name:'email',autocomplete:authMode==='reset'?'email':'username',
+    autocapitalize:'none',spellcheck:false,placeholder:'nama@email.com',value:authEmail,required:true});
+  const password=el('input',{type:'password',name:'password',autocomplete:authMode==='signup'||recovery?'new-password':'current-password',
     required:true,minLength:authMode==='signup'||recovery?8:0});
   const message=el('div',{className:'note',textContent:authMessage});
   message.setAttribute('role',authError?'alert':'status');
-  email.oninput=()=>{authEmail=email.value;if(resend)resend.hidden=!(canResend&&email.value.trim());};
+  const syncEmail=()=>{authEmail=email.value;if(resend)resend.hidden=!(canResend&&email.value.trim());};
+  email.oninput=syncEmail;
+  email.onchange=syncEmail;
   const toggle=btn('Tampilkan password',()=>{
     const show=password.type==='password';password.type=show?'text':'password';
     toggle.textContent=show?'Sembunyikan password':'Tampilkan password';
@@ -497,6 +501,14 @@ function showRecovery(next){
 }
 
 const total=g=>g.items.reduce((a,x)=>a+x.a,0),pct=g=>g.target?Math.min(100,total(g)/g.target*100):0,cur=()=>S.goals.find(g=>g.id===S.active)||S.goals[0];
+const progressNumber=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
+function progressLabel(g){
+  if(!g.target)return '∞';
+  const progress=pct(g);
+  if(progress>0&&progress<0.01)return '<0,01%';
+  const shown=progress<100?Math.min(progress,99.99):100;
+  return progressNumber.format(shown)+'%';
+}
 const money=n=>S.hide?'Rp••••••':rp(n);
 const card=(...k)=>el('div',{className:'c'},...k),h2=t=>el('h2',{textContent:t}),p=(t,c='m')=>el('div',{className:c,textContent:t});
 const btn=(t,fn,c='btn')=>el('button',{type:'button',className:c,textContent:t,onclick:fn});
@@ -562,10 +574,10 @@ if(notice)out.unshift(card(p(notice,'note')));
 const guide=card(h2('Cara membuat goal'),el('ol',{},...['Tekan “Buat goal”, lalu pilih jenisnya atau “Goal lain”.','Isi nama dan target. Target boleh dikosongkan.','Tambahkan tanggal target agar muncul saran setoran per bulan.','Tekan “Simpan goal”.','Setiap menabung, buka “Catat”, isi jumlah, lalu “Simpan”.'].map(t=>el('li',{textContent:t}))),p('Halaman ini hanya mencatat. Uangmu tetap di bank atau e-wallet.'));
 if(!ready)return[card(p('Memuat…'))];
 if(!S.goals.length)return[...(notice?[card(p(notice,'note'))]:[]),card(h2('Belum ada goal'),p('Mulai dari satu tujuan yang paling penting buatmu.'),btn('Buat goal',()=>{draft=null;go('new')})),guide];
-[...S.goals].sort((a,b)=>(b.id===S.pin)-(a.id===S.pin)).forEach(g=>out.push(el('button',{type:'button',className:'c',onclick:()=>{S.active=g.id;go('detail')}},el('div',{className:'row'},el('div',{className:'row'},el('div',{className:'ic',textContent:g.icon}),el('div',{},el('b',{textContent:(g.id===S.pin?'📌 ':'')+g.name}),p(g.target?'Target '+money(g.target):'Tanpa batas'))),el('b',{className:full(g)?'max':'',textContent:full(g)?'MAX':g.target?Math.floor(pct(g))+'%':'∞'})),g.target?bar(g):null,stats(g),full(g)?p('Target penuh, sudah bisa ditarik.'):g.target&&!g.date?p('Isi tanggal target agar muncul hitungan per bulan.'):null)));
+[...S.goals].sort((a,b)=>(b.id===S.pin)-(a.id===S.pin)).forEach(g=>out.push(el('button',{type:'button',className:'c',onclick:()=>{S.active=g.id;go('detail')}},el('div',{className:'row'},el('div',{className:'row'},el('div',{className:'ic',textContent:g.icon}),el('div',{},el('b',{textContent:(g.id===S.pin?'📌 ':'')+g.name}),p(g.target?'Target '+money(g.target):'Tanpa batas'))),el('b',{className:full(g)?'max':'',textContent:full(g)?'MAX':progressLabel(g)})),g.target?bar(g):null,stats(g),full(g)?p('Target penuh, sudah bisa ditarik.'):g.target&&!g.date?p('Isi tanggal target agar muncul hitungan per bulan.'):null)));
 out.push(btn('Buat goal',()=>{draft=null;go('new')}),el('details',{className:'c'},el('summary',{textContent:'Panduan'}),...[...guide.children].slice(1)));return out},
 new(){if(!draft)return[card(h2('Mau nabung untuk apa?'),el('div',{className:'grid'},...TPL.map(([icon,name,target])=>el('button',{type:'button',onclick:()=>{draft={icon,name,target};render()}},el('span',{textContent:icon}),name))))];return[form(draft,true)]},
-detail(){const g=cur();if(!g)return views.home();const ring=el('div',{className:'ring'},el('div',{},el('span',{className:'ico',textContent:g.icon}),el('b',{textContent:g.target?Math.floor(pct(g))+'%':'∞'}),p('terkumpul')));ring.style.background=`conic-gradient(var(--acc),var(--gold) ${g.target?pct(g):100}%,var(--soft) 0)`;
+detail(){const g=cur();if(!g)return views.home();const ring=el('div',{className:'ring'},el('div',{},el('span',{className:'ico',textContent:g.icon}),el('b',{textContent:progressLabel(g)}),p('terkumpul')));ring.style.background=`conic-gradient(var(--acc),var(--gold) ${g.target?pct(g):100}%,var(--soft) 0)`;
 const owe=debt(g.items),out=[card(...(notice?[p(notice,'note')]:[]),h2(g.icon+' '+g.name),ring,p(money(total(g)),'big'),g.target?p('dari '+money(g.target)):null,stats(g),...(full(g)?[el('div',{className:'max',textContent:'MAX · Target penuh'}),btn('Tarik tabungan (goal selesai)',()=>{editing=null;mode='wd';go('add')})]:[]),...(owe>0?[p('Pinjaman belum dikembalikan: '+money(owe),'note')]:[]),btn('Deposit',()=>{editing=null;mode='dep';go('add')}),btn('Tarik / pinjam',()=>{editing=null;mode='wd';go('add')},'btn ghost'),btn(S.pin===g.id?'📌 Lepas sematan':'📌 Jadikan goal utama',()=>{S.pin=S.pin===g.id?'':g.id;save()},'btn ghost'),btn('Ubah goal ini',()=>go('edit'),'btn ghost'),sure('🗑️ Hapus goal ini',()=>{S.goals=S.goals.filter(x=>x!==g);S.active=S.goals[0]?.id;view='home';save();scrollTo(0,0)},'btn ghost'))];
 if(g.target)out.push(card(h2('Level'),el('div',{className:'lv'},...['🌱','🌿','🌳','🏆'].map((x,i)=>el('span',{className:pct(g)>=(i+1)*25?'on':''},x,el('small',{textContent:(i+1)*25+'%'}))))));
 if(g.stops&&g.stops.length)out.push(card(h2('Peta perjalanan'),p(g.stops.join(' → '),'')));

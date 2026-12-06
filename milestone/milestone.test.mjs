@@ -180,6 +180,22 @@ test('pesan login belum terverifikasi, password salah dan kontrol tampil passwor
   await app.submit();
   assert.match(find(app.nodes.view,node=>node.attributes.role==='alert').textContent,/tidak sesuai/);
 });
+test('form autentikasi mengenali email terisi dan menjaganya saat pindah ke reset',async()=>{
+  const app=await setup();
+  const email=app.field('auth-email');
+  const password=app.field('auth-password');
+  assert.equal(email.type,'email');
+  assert.equal(email.name,'email');
+  assert.equal(email.autocomplete,'username');
+  assert.equal(password.name,'password');
+  assert.equal(password.autocomplete,'current-password');
+  email.value='pengguna@example.test';
+  app.button('Lupa password').onclick();
+  assert.equal(app.field('auth-email').autocomplete,'email');
+  assert.equal(app.field('auth-email').value,'pengguna@example.test');
+  await app.submit();
+  assert.deepEqual(app.calls[0],['reset',['pengguna@example.test',{redirectTo:localUrl}]]);
+});
 test('Google siap diarahkan tanpa email/password dan klik ganda memakai satu permintaan',async()=>{
   const app=await setup();
   const button=app.button('Masuk dengan Google');
@@ -308,4 +324,18 @@ test('perhitungan saldo lama tetap bekerja',async()=>{
   assert.equal(app.run("total({items:[{a:500},{a:-50},{a:-200},{a:80}]})"),330);
   assert.equal(app.run("debt([{a:-200,t:'loan'},{a:80,t:'pay'}])"),120);
   assert.equal(app.run("valid([{a:500,b:'A',t:'dep'},{a:-100,b:'B',t:'wd'}])"),false);
+});
+test('daftar dan detail menampilkan 0,42% untuk Rp1,5 juta dari Rp355 juta',async()=>{
+  const backend=createBackend();
+  backend.rows.set('a',{data:{goals:[{...goal('Contoh',[deposit(1500000)]),target:355000000}]},updated_at:null});
+  const app=await setup(backend,{identity:user('a')});
+  const progress=()=>find(app.nodes.view,node=>node.textContent==='0,42%');
+  assert.ok(progress());
+  app.run("go('detail')");
+  assert.ok(progress());
+  assert.equal(app.run("progressLabel({target:355000000,items:[{a:1}]})"),'<0,01%');
+  assert.equal(app.run("progressLabel({target:355000000,items:[]})"),'0%');
+  assert.equal(app.run("progressLabel({target:355000000,items:[{a:354999999}]})"),'99,99%');
+  assert.equal(app.run("progressLabel({target:355000000,items:[{a:355000000}]})"),'100%');
+  assert.equal(app.run("progressLabel({target:0,items:[]})"),'∞');
 });
