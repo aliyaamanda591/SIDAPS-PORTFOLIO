@@ -97,14 +97,33 @@ function explainAuth(error, fallback='Permintaan belum berhasil. Silakan coba la
     case 'over_email_send_rate_limit': case 'over_request_rate_limit': case 'over_sms_send_rate_limit': return deadlineMessage;
     case 'session_not_found': case 'session_expired': case 'refresh_token_not_found':
       return 'Sesi berakhir. Silakan masuk lagi.';
-    case 'otp_expired': case 'access_denied': case 'bad_jwt':
+    case 'otp_expired': case 'bad_jwt':
       return 'Tautan sudah kedaluwarsa atau tidak valid. Minta tautan baru.';
+    case 'access_denied': return 'Proses masuk dibatalkan atau ditolak. Silakan coba lagi.';
+    case 'provider_disabled': return 'Masuk dengan Google belum tersedia. Silakan masuk dengan email.';
     default:
       if(error?.status===429)return deadlineMessage;
       if(error?.name==='AuthRetryableFetchError'||error instanceof TypeError)
         return 'Koneksi internet bermasalah. Silakan coba kembali.';
       return fallback;
   }
+}
+async function signInWithGoogle(){
+  const settings=await fetch(URL_DB+'/auth/v1/settings',{
+    headers:{apikey:PUBLIC_KEY},cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!settings.ok)throw new Error('Google provider settings could not be loaded');
+  const {external}=await settings.json();
+  if(external?.google!==true)throw {code:'provider_disabled'};
+  const {data,error}=await client.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:redirect(),queryParams:{prompt:'select_account'},skipBrowserRedirect:true}
+  });
+  if(error)throw error;
+  const authorize=new URL(data?.url);
+  if(authorize.origin!==URL_DB||authorize.pathname!=='/auth/v1/authorize')
+    throw new Error('Unexpected Google authorization URL');
+  location.assign(authorize.href);
 }
 function changeAuthMode(mode){
   authMode=mode;authMessage='';authError=false;render();
@@ -132,24 +151,30 @@ function welcome(){
   const submit=btn(recovery?'Simpan password baru':authMode==='signup'?'Daftar akun':authMode==='reset'?'Kirim email reset':'Masuk');
   submit.type='submit';
   const resend=needsEmail&&authMode==='login'?btn('Kirim ulang email verifikasi',()=>run('resend'),'btn ghost'):null;
+  const google=needsEmail&&authMode==='login'?btn('Masuk dengan Google',()=>run('google'),'btn ghost'):null;
   if(resend)resend.hidden=!(canResend&&authEmail.trim());
   const secondary=needsEmail?[btn(authMode==='login'?'Daftar akun':'Kembali ke login',()=>changeAuthMode(authMode==='login'?'signup':'login'),'btn ghost'),
     ...(authMode==='login'?[btn('Lupa password',()=>changeAuthMode('reset'),'btn ghost')]:[])]:[];
-  const controls=[email,password,toggle,submit,...secondary,...(resend?[resend]:[])];
+  const controls=[email,password,toggle,submit,...secondary,...[google,resend].filter(Boolean)];
   const form=el('form',{},...(needsEmail?field('Email',email,'auth-email'):[]),
-    ...(needsPassword?[...field('Password',password,'auth-password'),toggle]:[]),message,submit,...(resend?[resend]:[]),...secondary);
+    ...(needsPassword?[...field('Password',password,'auth-password'),toggle]:[]),message,submit,google,resend,...secondary);
   form.onsubmit=event=>{event.preventDefault();void run(recovery?'recovery':authMode);};
   async function run(action){
     if(busy)return;
     if(action==='resend'&&Date.now()<resendAfter){message.textContent='Tunggu satu menit sebelum meminta tautan baru.';return;}
-    if(needsEmail&&!email.reportValidity())return;
-    if(needsPassword&&action!=='resend'&&!password.reportValidity())return;
+    if(action!=='google'&&needsEmail&&!email.reportValidity())return;
+    if(needsPassword&&!['resend','google'].includes(action)&&!password.reportValidity())return;
     const address=email.value.trim();
     authEmail=needsEmail?address:'';
     busy=true;controls.forEach(control=>control.disabled=true);form.setAttribute('aria-busy','true');
     message.textContent='Memproses…';
     let redraw=false;
     try{
+      if(action==='google'){
+        message.textContent='Membuka Google…';
+        await signInWithGoogle();
+        return;
+      }
       if(action==='recovery'){
         const {error}=await client.auth.updateUser({password:password.value});
         if(error)throw error;
@@ -187,7 +212,8 @@ function welcome(){
         redraw=true;
       }
     }catch(error){
-      authError=true;authMessage=explainAuth(error);
+      authError=true;authMessage=explainAuth(error,action==='google'
+        ?'Masuk dengan Google belum berhasil dibuka. Silakan coba lagi.':undefined);
       if(error?.code==='email_not_confirmed'){canResend=true;if(resend)resend.hidden=false;}
       if(action==='resend'&&error?.status===429)resendAfter=Date.now()+60000;
       message.setAttribute('role','alert');message.textContent=authMessage;

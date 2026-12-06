@@ -62,6 +62,8 @@ async function setup(backend = createBackend(), options = {}) {
   let identity = options.identity ?? null;
   const nodes = Object.fromEntries(['view','status','nav','sync-actions'].map(id=>[id,new Element(id)]));
   const calls = [];
+  const navigations = [];
+  const oauthUrl = 'https://jzvuqjulrsufhhziaysw.supabase.co/auth/v1/authorize?provider=google';
   let listener;
   const response = (action, fallback) => options.responses?.[action] ?? fallback;
   const auth = {
@@ -76,6 +78,7 @@ async function setup(backend = createBackend(), options = {}) {
       if(result.data?.session)identity=result.data.session;
       return result;
     },
+    async signInWithOAuth(args){calls.push(['google',structuredClone(args)]);return response('google',{data:{url:oauthUrl}});},
     async signUp(args){calls.push(['signup',structuredClone(args)]);return response('signup',{data:{session:null}});},
     async resend(args){calls.push(['resend',structuredClone(args)]);return response('resend',{});},
     async resetPasswordForEmail(...args){calls.push(['reset',structuredClone(args)]);return response('reset',{});},
@@ -104,10 +107,16 @@ async function setup(backend = createBackend(), options = {}) {
       return query;
     },
   };
+  const location=new URL(options.url??localUrl);
+  location.assign=url=>navigations.push(url);
   const context=vm.createContext({
     document,window:{supabase:{createClient:()=>client},addEventListener(){}},
-    location:new URL(options.url??localUrl),history:{replaceState(){}},
-    URL,URLSearchParams,Date,crypto:{randomUUID},setTimeout,confirm:()=>true,
+    location,history:{replaceState(){}},
+    URL,URLSearchParams,Date,AbortSignal,crypto:{randomUUID},setTimeout,confirm:()=>true,
+    fetch:async url=>{
+      assert.equal(url,'https://jzvuqjulrsufhhziaysw.supabase.co/auth/v1/settings');
+      return {ok:true,json:async()=>({external:{google:options.googleEnabled??true}})};
+    },
     scrollTo(){},alert(message){throw Error(message);},localStorage:{getItem:key=>options.storage?.[key]??null},
   });
   script.runInContext(context);
@@ -119,8 +128,12 @@ async function setup(backend = createBackend(), options = {}) {
     await delay();
   };
   await delay();
+  if(options.recovery){
+    for(let attempt=0;attempt<20&&!run('recovery');attempt++)await delay();
+    assert.equal(run('recovery'),true,'event PASSWORD_RECOVERY harus membuka formulir password baru');
+  }
   return {
-    calls,nodes,run,button,field,submit,backend,
+    calls,navigations,nodes,run,button,field,submit,backend,
     switchTo(id){identity=id?user(id):null;listener(id?'SIGNED_IN':'SIGNED_OUT',identity);},
   };
 }
@@ -166,6 +179,34 @@ test('pesan login belum terverifikasi, password salah dan kontrol tampil passwor
   responses.login={error:{code:'invalid_credentials'}};
   await app.submit();
   assert.match(find(app.nodes.view,node=>node.attributes.role==='alert').textContent,/tidak sesuai/);
+});
+test('Google siap diarahkan tanpa email/password dan klik ganda memakai satu permintaan',async()=>{
+  const app=await setup();
+  const button=app.button('Masuk dengan Google');
+  button.onclick();
+  button.onclick();
+  await delay();
+  assert.deepEqual(app.calls,[['google',{
+    provider:'google',
+    options:{redirectTo:localUrl,queryParams:{prompt:'select_account'},skipBrowserRedirect:true}
+  }]]);
+  assert.deepEqual(app.navigations,['https://jzvuqjulrsufhhziaysw.supabase.co/auth/v1/authorize?provider=google']);
+});
+test('Google nonaktif tetap menyediakan login email dan tidak mengalihkan halaman',async()=>{
+  const app=await setup(undefined,{googleEnabled:false});
+  app.button('Masuk dengan Google').onclick();
+  await delay();
+  assert.deepEqual(app.navigations,[]);
+  assert.deepEqual(app.calls,[]);
+  assert.match(find(app.nodes.view,node=>node.attributes.role==='alert').textContent,/Google belum tersedia/);
+  assert.equal(app.button('Masuk').disabled,false);
+});
+test('sesi kembali dari OAuth memuat catatan akun yang sama',async()=>{
+  const backend=createBackend();
+  backend.rows.set('a',{data:{goals:[goal('tabungan-sebelumnya')]},updated_at:null});
+  const app=await setup(backend,{identity:user('a'),url:localUrl+'#type=signup'});
+  assert.equal(app.nodes.nav.hidden,false);
+  assert.equal(app.run('S.goals[0].name'),'tabungan-sebelumnya');
 });
 test('lupa password memakai alamat tepat, tautan recovery memanggil update dan keluar',async()=>{
   const app=await setup();

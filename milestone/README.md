@@ -10,6 +10,15 @@ Di dashboard Supabase, buka **Authentication → URL Configuration**. Tambahkan 
 
 Di **Authentication → Users**, buka akun pengembangan dan periksa status/tanggal konfirmasi. Jika belum dikonfirmasi, gunakan **Kirim ulang email verifikasi** dari aplikasi setelah memeriksa SMTP dan redirect. Untuk akun pengembangan yang sudah dipastikan milik sendiri, admin berwenang dapat memakai tindakan konfirmasi akun individual yang tersedia di dashboard. Pertahankan **Confirm email** untuk semua pendaftaran. Cek **Logs → Auth** dan log penyedia SMTP jika email tidak sampai.
 
+## Mengaktifkan Masuk dengan Google
+
+1. Di Google Cloud, siapkan Google Auth Platform untuk Milestone. Buat OAuth Client dengan tipe **Web application**, lalu tambahkan `http://localhost:8000` pada **Authorized JavaScript origins**.
+2. Di **Authorized redirect URIs** Google, tambahkan `https://jzvuqjulrsufhhziaysw.supabase.co/auth/v1/callback`. Google kembali ke Supabase, lalu Supabase mengarahkan browser ke URL Milestone.
+3. Di Supabase **Authentication → Sign In / Providers → Google**, aktifkan Google. Masukkan **Client ID** dan **Client Secret** dari Google Cloud langsung di dashboard Supabase, lalu simpan. Simpan URL localhost lengkap dari langkah sebelumnya di **Redirect URLs** Supabase. Jika Google Auth Platform masih dalam mode Testing, tambahkan alamat penguji di **Audience → Test users**.
+4. Buka Milestone lokal dan klik **Masuk dengan Google**. Pilih akun sendiri, pastikan kembali ke Milestone, lalu cek bahwa **Goals** menampilkan data akun yang sesuai. Jika sudah memiliki catatan melalui email, pilih alamat Google yang sama dan pastikan catatan tersebut tampil sebelum melanjutkan. Supabase mengelola penautan identitas dan UUID akun.
+
+Saat URL publik dipilih, tambahkan origin HTTPS final dan URL redirect yang sesuai sebelum menguji login Google di hosting. Client Secret hanya disimpan pada konfigurasi provider Supabase.
+
 ## Menyiapkan hosting publik
 
 1. Gunakan arsip hosting yang berisi `index.html`, atau salin `Milestone-Supabase-v1.2.html` sebagai `index.html`. Pilih hosting statis yang mendukung HTTPS. Publikasikan folder tersebut setelah mendapat persetujuan.
