@@ -88,6 +88,7 @@ async function setup(backend = createBackend(), options = {}) {
   const document = {
     getElementById: id=>nodes[id]??find(nodes.view,node=>node.id===id),
     createElement: tag=>new Element(tag),
+    createElementNS: (_,tag)=>new Element(tag),
     documentElement:{dataset:{}},
     addEventListener(){},
   };
@@ -338,4 +339,31 @@ test('daftar dan detail menampilkan 0,42% untuk Rp1,5 juta dari Rp355 juta',asyn
   assert.equal(app.run("progressLabel({target:355000000,items:[{a:354999999}]})"),'99,99%');
   assert.equal(app.run("progressLabel({target:355000000,items:[{a:355000000}]})"),'100%');
   assert.equal(app.run("progressLabel({target:0,items:[]})"),'∞');
+});
+test('ikon saldo mengubah visibilitas dan menyimpan pilihan akun',async()=>{
+  const backend=createBackend();
+  backend.rows.set('a',{data:{goals:[goal('Contoh',[deposit(500000)])]},updated_at:null});
+  const app=await setup(backend,{identity:user('a')});
+  const iconButton=()=>find(app.nodes.view,node=>node.id==='balance-visibility');
+  assert.equal(iconButton().attributes['aria-label'],'Sembunyikan saldo');
+  assert.equal(iconButton().attributes['aria-pressed'],'false');
+  assert.ok(find(iconButton(),node=>node.tagName==='svg'));
+  iconButton().onclick();
+  assert.equal(iconButton().attributes['aria-pressed'],'true');
+  assert.ok(find(app.nodes.view,node=>node.textContent==='Rp••••••'));
+  await app.run('writing');
+  assert.equal(backend.rows.get('a').data.hide,true);
+  iconButton().onclick();
+  assert.ok(find(app.nodes.view,node=>node.textContent==='Rp500.000'));
+  await app.run('writing');
+  assert.equal(backend.rows.get('a').data.hide,false);
+});
+test('email panjang dan tindakan akun dirender di kartu Info akun',async()=>{
+  const identity=user('nama-pengguna-akun-yang-panjang');
+  const app=await setup(undefined,{identity});
+  app.run("go('account')");
+  const email=find(app.nodes.view,node=>node.className==='account-email');
+  assert.equal(email.textContent,identity.user.email);
+  const actions=find(email.parent,node=>node.className==='account-actions');
+  assert.deepEqual(actions.children.map(button=>button.textContent),['Muat versi cloud','Keluar']);
 });

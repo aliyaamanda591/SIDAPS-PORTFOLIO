@@ -51,6 +51,14 @@ b.max,div.max{display:inline-block;padding:3px 10px;border-radius:20px;backgroun
 .bankrow{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:14px;background:var(--in)}.bankrow>div{flex:1;min-width:0}.bankrow b{font-size:16px}.bankrow .bar{margin:6px 0 0;height:6px}.badge{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--acc),var(--gold));color:#062015;font-weight:800;font-size:11px}summary{cursor:pointer;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #sync-actions:not(:empty){display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}form .ghost:not(.btn){margin-top:8px}button:disabled{opacity:.55;cursor:wait}
+.balance-toggle{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;color:var(--ink)}
+.balance-toggle svg{width:20px;height:20px}
+.balance-toggle[aria-pressed=true]{background:var(--in);color:var(--acc)}
+.balance-toggle:focus-visible,.account-actions button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.account-email{margin:0 0 6px;font-size:clamp(17px,4vw,22px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.profile-name{overflow-wrap:anywhere}
+.account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.account-actions button{flex:1 1 132px;min-height:42px;padding:8px 12px;text-align:center}
 </style></head><body><main><div class="m">✨ Sedikit demi sedikit, jadi nyata</div><h1>Milestone</h1><div class="m">Savings goals, tracked simply.</div><div class="m" id="status" role="status">Memuat catatan…</div><div id="sync-actions" aria-label="Tindakan penyimpanan"></div><div id="view"></div><footer class="m" style="text-align:center;margin-top:32px;font-size:10px;opacity:.7">© 2026 SIDAPS</footer></main><nav id="nav" aria-label="Menu"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -72,7 +80,7 @@ const callbackError = fragment.get('error_code') || callback.searchParams.get('e
 const client = webOrigin ? window.supabase?.createClient(URL_DB, PUBLIC_KEY, {
   auth: {flowType:'implicit', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}
 }) : null;
-let account={name:'',signed:false}, session=null, authMode='login', authMessage='', busy=false;
+let session=null, authMode='login', authMessage='', busy=false;
 let epoch=0, recovery=false, recoverySession=null, authEvent=0, authStarting=true;
 let authEmail='', canResend=false, authError=false, resendAfter=0, readFailed=false;
 let S={goals:[],active:'',hide:false}, view='home', draft=null, ready=false;
@@ -396,7 +404,7 @@ async function loadSession(next,knownRow){
   if(session&&pending&&knownRow===undefined)
     suspendedDrafts.set(session.user.id,{row,pending,inFlight});
   session=next;ready=false;readFailed=false;row=null;pending=null;inFlight=null;writing=null;
-  S=fresh();account={signed:false,name:''};view='home';editing=null;draft=null;notice='';mode='dep';
+  S=fresh();view='home';editing=null;draft=null;notice='';mode='dep';
   syncStatus('',next?'Memuat data akun…':'Masuk untuk mengakses tabungan');
   if(!next){ready=true;render();return;}
   render();
@@ -409,7 +417,7 @@ async function loadSession(next,knownRow){
     delete S._milestoneWrite;
     S.goals=Array.isArray(S.goals)?S.goals:[];
     S.userId=S.userId||next.user.email?.split('@')[0]||'Milestone';
-    S.loggedOut=false;account={signed:true,name:next.user.email};ready=true;
+    S.loggedOut=false;ready=true;
     const suspended=suspendedDrafts.get(next.user.id);
     if(suspended){
       suspendedDrafts.delete(next.user.id);
@@ -512,6 +520,33 @@ function progressLabel(g){
 const money=n=>S.hide?'Rp••••••':rp(n);
 const card=(...k)=>el('div',{className:'c'},...k),h2=t=>el('h2',{textContent:t}),p=(t,c='m')=>el('div',{className:c,textContent:t});
 const btn=(t,fn,c='btn')=>el('button',{type:'button',className:c,textContent:t,onclick:fn});
+function balanceVisibilityButton(){
+  const button=btn('',()=>{
+    S.hide=!S.hide;
+    save();
+    $('balance-visibility')?.focus();
+  },'ghost balance-toggle');
+  button.id='balance-visibility';
+  button.title=S.hide?'Tampilkan saldo':'Sembunyikan saldo';
+  button.setAttribute('aria-label','Sembunyikan saldo');
+  button.setAttribute('aria-pressed',String(Boolean(S.hide)));
+  const ns='http://www.w3.org/2000/svg';
+  const icon=document.createElementNS(ns,'svg');
+  icon.setAttribute('viewBox','0 0 24 24');
+  icon.setAttribute('fill','none');
+  icon.setAttribute('stroke','currentColor');
+  icon.setAttribute('stroke-width','1.7');
+  icon.setAttribute('stroke-linecap','round');
+  icon.setAttribute('stroke-linejoin','round');
+  icon.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',S.hide
+    ?'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.7 5.4A10.9 10.9 0 0 1 12 5c6 0 9 7 9 7a16 16 0 0 1-2.1 2.8M6.1 6.1C4 8 3 12 3 12s3 7 9 7a9 9 0 0 0 4-1'
+    :'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z');
+  icon.append(path);
+  button.append(icon);
+  return button;
+}
 const bar=g=>{const i=el('i');i.style.width=pct(g)+'%';return el('div',{className:'bar'},i)};
 const field=(l,input,id)=>{input.id=id;return[el('label',{htmlFor:id,textContent:l}),input]};
 const sure=(t,fn,c='ghost')=>{const b=btn(t,()=>{if(b.textContent===t){b.textContent='Yakin hapus?';return}fn()},c);return b};
@@ -568,8 +603,8 @@ const draw=()=>{const words=find.value.toLowerCase().split(/\s+/).filter(Boolean
 list.replaceChildren(...(found.length?found.map(([k,v])=>{const part=v/all*100,line=el('i');line.style.width=part+'%';return el('div',{className:'bankrow'},el('span',{className:'badge',textContent:k.replace(/^Bank /,'').slice(0,3).toUpperCase()}),el('div',{},el('div',{className:'row'},el('span',{textContent:k}),el('small',{textContent:Math.round(part)+'%'})),el('b',{textContent:rp(v)}),el('div',{className:'bar'},line)))}):[p('Tidak ditemukan.')]))};
 find.oninput=draw;draw();return card(h2('🏦 Disimpan di'),p(`${rows.length} tempat · total ${rp(all)}`),find,list)}
 const views={
-home(){const all=S.goals.reduce((a,g)=>a+total(g),0),eye=btn(S.hide?'Tampilkan':'Sembunyikan',()=>{S.hide=!S.hide;save()},'ghost');
-const out=[card(el('div',{className:'row'},p('Total semua tabungan'),eye),p(money(all),'big'),p(S.goals.length+' goal'))];
+home(){const all=S.goals.reduce((a,g)=>a+total(g),0);
+const out=[card(el('div',{className:'row'},p('Total semua tabungan'),balanceVisibilityButton()),p(money(all),'big'),p(S.goals.length+' goal'))];
 if(notice)out.unshift(card(p(notice,'note')));
 const guide=card(h2('Cara membuat goal'),el('ol',{},...['Tekan “Buat goal”, lalu pilih jenisnya atau “Goal lain”.','Isi nama dan target. Target boleh dikosongkan.','Tambahkan tanggal target agar muncul saran setoran per bulan.','Tekan “Simpan goal”.','Setiap menabung, buka “Catat”, isi jumlah, lalu “Simpan”.'].map(t=>el('li',{textContent:t}))),p('Halaman ini hanya mencatat. Uangmu tetap di bank atau e-wallet.'));
 if(!ready)return[card(p('Memuat…'))];
@@ -607,8 +642,28 @@ a.onkeydown=e=>{if(e.key==='Enter')send()};
 return[card(h2(old?'Ubah catatan':'Catat transaksi'),old?p(TYPES[type],''):tabs,...field('Untuk goal',gs,'gs'),...field('Jumlah (Rp)',a,'amt'),...(type==='wd'&&ending(g)?[btn('Isi semua saldo dari tempat yang dipilih',()=>{const v=have[b.value]||0;a.value=v?v.toLocaleString('id-ID'):''},'ghost')]:[]),...field(out?'Alasan':'Sumber',s,'src'),...field(out?'Diambil dari':'Disimpan di',b,'bk'),...field('Tanggal',d,'dt'),...field('Catatan (boleh kosong)',note,'nt'),
 ...(type==='wd'&&ending(g)?[p('Jika alasan “Goal selesai” dipilih dan semua saldo ditarik, goal beserta riwayatnya dihapus permanen.','note')]:[]),...(out?[p(type==='loan'?'Pinjam: nanti dikembalikan lewat “Bayar pinjaman”.':'Tarik: uang dipakai dan tidak perlu dikembalikan.'),p('Saldo goal ini: '+money(total(g)))]:type==='pay'?[p('Sisa pinjaman: '+money(debt(g.items)))]:[]),
 btn('Simpan',send),...(old?[btn('Batal',()=>{editing=null;go('history')},'btn ghost')]:[]),msg)]},
-account(){const n=S.goals.reduce((a,g)=>a+g.items.length,0),id=idField(),msg=p('');
-return[card(h2('🎨 Tema'),el('div',{className:'seg'},...Object.entries(THEMES).map(([k,t])=>el('button',{type:'button',textContent:t,className:(S.theme||'hijau')===k?'on':'',onclick:()=>{if(!ready)return;S.theme=k;save()}})))),card(h2('🪪 User ID'),p(S.userId,'big'),...(S.idChanged?[p('User ID sudah pernah diganti, jadi sekarang tetap.')]:[...field('Ganti User ID (hanya bisa satu kali)',id,'uid'),btn('Simpan User ID',()=>{const v=id.value.trim();if(!ready||!v||v===S.userId){msg.textContent='Isi User ID yang baru.';return}S.userId=v;S.idChanged=true;save()}),msg]),p('Nama panggilan profil; akses data menggunakan akun email.'),btn('Keluar',logout,'btn ghost'),p('Keluar dari akun Milestone.'),btn('Muat versi cloud',reloadCloud,'btn ghost')),card(h2('👤 Info akun'),p(account.signed?(account.name||'Pengguna Milestone'):'Belum masuk','big'),p(account.signed?'Sudah masuk. Catatan tersimpan di akunmu.':'Masuk untuk mengakses catatan.'),p(`${S.goals.length} goal · ${n} catatan setoran`,'')),...(!row&&!pending&&!S.goals.length?[migrationCard()]:[])]},
+account(){
+  const transactionCount=S.goals.reduce((sum,goal)=>sum+goal.items.length,0);
+  const id=idField(), message=p('');
+  const themeButtons=Object.entries(THEMES).map(([key,label])=>el('button',{
+    type:'button',textContent:label,className:(S.theme||'hijau')===key?'on':'',
+    onclick:()=>{if(!ready)return;S.theme=key;save();}
+  }));
+  const updateName=()=>{
+    const name=id.value.trim();
+    if(!ready||!name||name===S.userId){message.textContent='Isi User ID yang baru.';return;}
+    S.userId=name;S.idChanged=true;save();
+  };
+  const profile=card(h2('🪪 User ID'),p(S.userId,'big profile-name'),
+    ...(S.idChanged?[p('User ID sudah pernah diganti, jadi sekarang tetap.')]:
+      [...field('Ganti User ID (hanya bisa satu kali)',id,'uid'),btn('Simpan User ID',updateName),message]),
+    p('Nama panggilan profil; akses data menggunakan akun email.'));
+  const info=card(h2('👤 Info akun'),p(session.user.email||'Pengguna Milestone','account-email'),
+    p(`${S.goals.length} goal · ${transactionCount} transaksi`),
+    el('div',{className:'account-actions'},btn('Muat versi cloud',reloadCloud,'ghost'),btn('Keluar',logout,'ghost')));
+  return[card(h2('🎨 Tema'),el('div',{className:'seg'},...themeButtons)),profile,info,
+    ...(!row&&!pending&&!S.goals.length?[migrationCard()]:[])];
+},
 history(){const rows=S.goals.flatMap(g=>g.items.map(x=>({g,x}))).sort((a,b)=>b.x.d.localeCompare(a.x.d)),msg=p(notice,'note');
 return[card(h2('📜 Riwayat semua goal'),msg,...(rows.length?rows.map(({g,x})=>el('div',{className:'hist'},el('div',{},el('b',{textContent:signed(x),className:x.a<0?'neg':''}),p(`${TYPES[kind(x)]} · ${g.name} · ${x.d} · ${x.s}${S.hide?'':' · '+(x.b||'Bank belum dipilih')}${x.n?' · '+x.n:''}`)),
 el('div',{className:'acts'},btn('Ubah',()=>{S.active=g.id;editing=x;go('add')},'ghost'),sure('Hapus',()=>{const next=g.items.filter(y=>y!==x);if(!valid(next)){msg.textContent='Tidak bisa dihapus: saldo atau pinjaman jadi minus. Hapus penarikan atau pembayaran terkait dulu.';scrollTo(0,0);return}g.items=next;save()})))):[p('Belum ada catatan.')]))]}};
