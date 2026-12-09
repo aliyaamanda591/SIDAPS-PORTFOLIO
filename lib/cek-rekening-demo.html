@@ -73,6 +73,18 @@
     .live-panel { margin-bottom: 1.65rem; }
     .live-panel summary { cursor: pointer; font-size: 1.2rem; font-weight: 750; }
     .live-panel summary + p, .live-panel .help { margin-top: .75rem; }
+    .directory-panel { margin-top: 1.4rem; }
+    .directory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: .75rem; }
+    .directory-grid > * { min-width: 0; }
+    .directory-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+    .directory-actions button { width: auto; margin: 0; padding-inline: .9rem; }
+    .directory-list { list-style: none; padding: 0; margin: .55rem 0 0; }
+    .directory-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    .directory-list .fill { margin: 0; }
+    .directory-api { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+    .directory-api summary { cursor: pointer; font-weight: 750; }
+    .directory-api .help { margin-top: .55rem; }
+    .directory-key { margin-top: .75rem; }
     .live-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
     .live-consent { display: flex; align-items: flex-start; gap: .6rem; margin-top: .8rem; line-height: 1.45; }
     .live-consent input { margin: .25rem 0 0; }
@@ -80,6 +92,7 @@
     footer { padding: 0 0 1.6rem; }
     @media (max-width: 48rem) {
       .main-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .directory-grid { grid-template-columns: 1fr; }
       .hero-copy { padding-left: 1.65rem; }
     }
     @media (max-width: 36rem) {
@@ -96,7 +109,7 @@
     }
   </style>
 </head>
-<body data-live-check="demo">
+<body data-live-check="demo" data-directory="off">
   <header class="top wrap">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>SIDAPS</div>
     <span class="demo-tag">Demo gratis</span>
@@ -106,6 +119,7 @@
       <div class="hero-copy">
         <h1 id="page-title">Cek nama pemilik rekening</h1>
         <p>Pilih bank atau e-wallet dan coba simulasi cek nama penerima.</p>
+        <a class="hero-link" id="directory-link" href="#directory" hidden>Daftar penerima privat</a>
         <a class="hero-link" id="live-link" href="#live-panel" hidden>Cek rekening asli dengan FinCloud</a>
       </div>
       <div class="preview" aria-hidden="true">
@@ -113,6 +127,58 @@
           <span class="preview-title">Contoh hasil · BCA</span>
           <span class="preview-name">Rani Pratama</span>
           <span class="preview-number">•••• 0001</span>
+        </div>
+      </div>
+    </section>
+    <section class="panel directory-panel" id="directory" aria-labelledby="directory-title" hidden>
+      <h2 id="directory-title">Daftar penerima privat</h2>
+      <p class="help">Simpan nomor dengan izin pemiliknya. Pengecekan memakai daftar ini tanpa biaya API per cek.</p>
+      <div class="directory-grid">
+        <form id="directory-form" novalidate>
+          <label class="label" for="directory-provider">Bank atau e-wallet</label>
+          <div class="select-wrap">
+            <select class="control" id="directory-provider">
+              <option value="bca">BCA</option>
+              <option value="bri">BRI</option>
+              <option value="bni">BNI</option>
+              <option value="mandiri">Mandiri</option>
+              <option value="dana">DANA</option>
+            </select>
+          </div>
+          <label class="label" for="directory-number" id="directory-number-label">Nomor rekening</label>
+          <input class="control" id="directory-number" type="text" inputmode="numeric" maxlength="40" autocomplete="off" required>
+          <label class="label" for="directory-name">Nama penerima (untuk menyimpan)</label>
+          <input class="control" id="directory-name" type="text" maxlength="100" autocomplete="off">
+          <div class="directory-actions">
+            <button class="action" type="submit" value="lookup">Cek di daftar</button>
+            <button class="fill" type="submit" value="save">Simpan penerima</button>
+          </div>
+          <p class="message" id="directory-message" role="status"></p>
+          <div class="result" id="directory-result" role="status" hidden>
+            <span class="result-title">Terdaftar di daftar penerima</span>
+            <strong class="owner" id="directory-owner"></strong>
+            <p id="directory-account"></p>
+          </div>
+        </form>
+        <div>
+          <h3 class="label">Penerima tersimpan</h3>
+          <p class="help" id="directory-list-status" role="status"></p>
+          <ul class="directory-list" id="directory-list"></ul>
+          <details class="directory-api">
+            <summary>Akses API dari website lain</summary>
+            <p class="help">Kunci ini hanya untuk pencarian. Simpan di server website tujuan bersama akses privat Sites.</p>
+            <p class="help">Kirim <code>POST /api/recipients/lookup</code> dengan <code>{"provider":"bca","number":"…"}</code> dan header <code>X-Sidaps-Recipient-Key</code>.</p>
+            <div class="directory-actions">
+              <button type="button" class="fill" id="directory-key-button">Buat kunci API</button>
+              <button type="button" class="fill" id="directory-key-revoke" hidden>Cabut akses</button>
+            </div>
+            <div id="directory-key-box" class="directory-key" hidden>
+              <label class="label" for="directory-key-value">Kunci baru, tampil sekali</label>
+              <input class="control" id="directory-key-value" type="password" autocomplete="off" readonly>
+              <button type="button" class="fill" id="directory-copy-key">Salin kunci</button>
+            </div>
+            <p class="message" id="directory-key-status" role="status"></p>
+          </details>
         </div>
       </div>
     </section>
@@ -285,6 +351,166 @@
       liveLink.addEventListener('click', () => { livePanel.open = true; });
     }
     if (liveMode === 'ready') enableLiveCheck();
+    if (document.body.dataset.directory === 'ready') enableDirectory();
+
+    function enableDirectory() {
+      const directoryForm = byId('directory-form');
+      const provider = byId('directory-provider');
+      const number = byId('directory-number');
+      const name = byId('directory-name');
+      const feedback = byId('directory-message');
+      const found = byId('directory-result');
+      const list = byId('directory-list');
+      const listStatus = byId('directory-list-status');
+      const keyButton = byId('directory-key-button');
+      const revokeButton = byId('directory-key-revoke');
+      const keyBox = byId('directory-key-box');
+      const keyValue = byId('directory-key-value');
+      const keyStatus = byId('directory-key-status');
+      const names = Object.fromEntries(Array.from(provider.options, option => [option.value, option.textContent]));
+      let activeKey = false;
+
+      async function call(path, method = 'GET', body) {
+        const options = { method, redirect: 'error' };
+        if (body) {
+          options.headers = { 'Content-Type': 'application/json' };
+          options.body = JSON.stringify(body);
+        }
+        const response = await fetch('/api/recipients' + path, options);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Permintaan tidak berhasil.');
+        return data;
+      }
+
+      function errorText(error) {
+        return error instanceof TypeError || error instanceof SyntaxError ? 'Daftar tidak bisa dihubungi. Coba lagi nanti.' : error.message;
+      }
+
+      function clearLookup() {
+        found.hidden = true;
+        feedback.textContent = '';
+      }
+
+      function setKeyState(active) {
+        activeKey = active;
+        keyButton.textContent = active ? 'Buat ulang kunci API' : 'Buat kunci API';
+        revokeButton.hidden = !active;
+      }
+
+      function label(entry) {
+        return names[entry.provider] + ' · •••• ' + entry.lastFour;
+      }
+
+      async function refreshList() {
+        listStatus.textContent = 'Memuat daftar…';
+        try {
+          const data = await call('');
+          setKeyState(data.apiKeyActive);
+          const items = data.recipients.map((entry) => {
+            const row = document.createElement('li');
+            const text = document.createElement('div');
+            const title = document.createElement('strong');
+            title.textContent = entry.name;
+            const info = document.createElement('div');
+            info.className = 'help';
+            info.textContent = label(entry);
+            text.append(title, info);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'fill';
+            remove.textContent = 'Hapus';
+            remove.setAttribute('aria-label', 'Hapus ' + entry.name);
+            remove.addEventListener('click', async () => {
+              if (!confirm('Hapus penerima ini dari daftar?')) return;
+              remove.disabled = true;
+              try {
+                await call('/' + entry.id, 'DELETE');
+                clearLookup();
+                await refreshList();
+              } catch (error) {
+                listStatus.textContent = errorText(error);
+              } finally {
+                remove.disabled = false;
+              }
+            });
+            row.append(text, remove);
+            return row;
+          });
+          list.replaceChildren(...items);
+          listStatus.textContent = items.length ? '' : 'Belum ada penerima tersimpan.';
+        } catch (error) {
+          listStatus.textContent = errorText(error);
+        }
+      }
+
+      provider.addEventListener('change', () => {
+        byId('directory-number-label').textContent = provider.value === 'dana' ? 'Nomor HP DANA' : 'Nomor rekening';
+        number.value = '';
+        clearLookup();
+      });
+      number.addEventListener('input', clearLookup);
+      directoryForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearLookup();
+        const saving = event.submitter?.value === 'save';
+        const controls = Array.from(directoryForm.elements);
+        const body = { provider: provider.value, number: number.value };
+        if (saving) body.name = name.value;
+        controls.forEach(control => { control.disabled = true; });
+        feedback.textContent = saving ? 'Menyimpan…' : 'Mencari di daftar…';
+        try {
+          const result = await call(saving ? '' : '/lookup', 'POST', body);
+          if (saving) {
+            number.value = '';
+            name.value = '';
+            feedback.textContent = result.message;
+            await refreshList();
+          } else {
+            byId('directory-owner').textContent = result.name;
+            byId('directory-account').textContent = label(result);
+            found.hidden = false;
+            feedback.textContent = '';
+          }
+        } catch (error) {
+          feedback.textContent = errorText(error);
+        } finally {
+          controls.forEach(control => { control.disabled = false; });
+        }
+      });
+
+      async function changeKey(method) {
+        if (activeKey && !confirm(method === 'DELETE' ? 'Cabut akses API yang aktif?' : 'Buat kunci baru? Kunci lama akan berhenti bekerja.')) return;
+        keyButton.disabled = revokeButton.disabled = true;
+        keyStatus.textContent = '';
+        try {
+          const data = await call('/key', method);
+          keyValue.value = data.key || '';
+          keyBox.hidden = !data.key;
+          setKeyState(Boolean(data.key));
+          keyStatus.textContent = data.key ? 'Salin dan simpan kunci sebelum meninggalkan halaman.' : data.message;
+        } catch (error) {
+          keyStatus.textContent = errorText(error);
+        } finally {
+          keyButton.disabled = revokeButton.disabled = false;
+        }
+      }
+
+      keyButton.addEventListener('click', () => changeKey('POST'));
+      revokeButton.addEventListener('click', () => changeKey('DELETE'));
+      byId('directory-copy-key').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(keyValue.value);
+          keyStatus.textContent = 'Kunci disalin.';
+        } catch {
+          keyValue.type = 'text';
+          keyValue.select();
+          keyStatus.textContent = 'Tekan Ctrl+C untuk menyalin kunci.';
+        }
+      });
+      byId('directory-link').hidden = false;
+      byId('directory').hidden = false;
+      refreshList();
+    }
 
     function enableLiveCheck() {
       const liveForm = byId('live-form');

@@ -2,9 +2,123 @@ const finCloudBase = 'https://api.fincloud.my.id/v1';
 const bankCodes = new Set(['bca', 'bri', 'bni', 'mandiri']);
 const sampleNumbers = new Set(['0001230001', '0001230002', '0001230003', '0001230004']);
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+const encoder = new TextEncoder();
 
 function reply(status, code, message) {
   return Response.json({ status: code, message }, { status, headers });
+}
+
+async function jsonBody(request) {
+  if (request.headers.get('content-type')?.split(';', 1)[0] !== 'application/json') return null;
+  try {
+    const data = await request.json();
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function directoryNumber(provider, input) {
+  if (typeof input !== 'string' || input.length > 40) return null;
+  const digits = input.trim().replace(/[\s-]/g, '');
+  if (provider === 'dana') {
+    const number = digits.replace(/^\+?62/, '0').replace(/^8/, '08');
+    return /^08[1-9]\d{7,10}$/.test(number) ? number : null;
+  }
+  return bankCodes.has(provider) && /^\d{5,20}$/.test(digits) ? digits : null;
+}
+
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function keyHash(key) {
+  return toHex(await crypto.subtle.digest('SHA-256', encoder.encode(key)));
+}
+
+async function directoryFingerprint(secret, owner, provider, number) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(JSON.stringify([owner, provider, number]))));
+}
+
+async function directoryRequest(request, url, viewer, env) {
+  const db = env.RECIPIENTS_DB;
+  const secret = env.RECIPIENT_LOOKUP_KEY;
+  const path = url.pathname;
+  const lookup = path === '/api/recipients/lookup';
+  const isSameOrigin = request.headers.get('origin') === url.origin;
+  const apiKey = request.headers.get('x-sidaps-recipient-key') ?? '';
+
+  if (!viewer && (!lookup || !/^sidaps_[a-f0-9]{64}$/.test(apiKey))) {
+    return reply(401, 'access_required', 'Masuk ke situs privat atau gunakan kunci API daftar penerima.');
+  }
+  if (viewer && request.method !== 'GET' && !isSameOrigin) {
+    return reply(403, 'forbidden', 'Gunakan formulir pada situs privat ini.');
+  }
+  if (!db || !secret) return reply(503, 'setup_required', 'Daftar penerima belum siap.');
+
+  try {
+    if (lookup && request.method === 'POST') {
+      const serviceOwner = viewer ? null : await db.prepare('SELECT owner_id FROM private_recipient_api_keys WHERE key_hash = ?').bind(await keyHash(apiKey)).first();
+      const owner = viewer || serviceOwner?.owner_id;
+      if (!owner) return reply(401, 'invalid_key', 'Kunci API daftar penerima tidak valid.');
+      const data = await jsonBody(request);
+      const provider = data?.provider;
+      const number = directoryNumber(provider, data?.number);
+      if (!number) return reply(400, 'invalid_input', 'Periksa bank atau e-wallet dan format nomor.');
+      const digest = await directoryFingerprint(secret, owner, provider, number);
+      const entry = await db.prepare('SELECT display_name AS name, provider, last_four AS lastFour FROM private_recipients WHERE owner_id = ? AND provider = ? AND fingerprint = ?').bind(owner, provider, digest).first();
+      if (!entry) return reply(404, 'not_listed', 'Nomor belum ada di daftar penerima.');
+      return Response.json({ status: 'listed', ...entry }, { headers });
+    }
+
+    if (!viewer) return reply(401, 'access_required', 'Masuk ke situs privat untuk mengelola daftar.');
+
+    if (path === '/api/recipients' && request.method === 'GET') {
+      const [list, savedKey] = await Promise.all([
+        db.prepare('SELECT id, display_name AS name, provider, last_four AS lastFour FROM private_recipients WHERE owner_id = ? ORDER BY updated_at DESC, display_name, id').bind(viewer).all(),
+        db.prepare('SELECT 1 AS active FROM private_recipient_api_keys WHERE owner_id = ?').bind(viewer).first(),
+      ]);
+      return Response.json({ recipients: list.results, apiKeyActive: Boolean(savedKey) }, { headers });
+    }
+
+    if (path === '/api/recipients' && request.method === 'POST') {
+      const data = await jsonBody(request);
+      const provider = data?.provider;
+      const number = directoryNumber(provider, data?.number);
+      const name = typeof data?.name === 'string' ? data.name.trim() : '';
+      if (!name || name.length > 100 || /[\x00-\x1f\x7f]/.test(name) || !number) {
+        return reply(400, 'invalid_input', 'Masukkan nama penerima (maksimal 100 karakter) dan nomor yang sesuai.');
+      }
+      const digest = await directoryFingerprint(secret, viewer, provider, number);
+      await db.prepare(`INSERT INTO private_recipients (id, owner_id, provider, fingerprint, last_four, display_name)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (owner_id, provider, fingerprint)
+        DO UPDATE SET display_name = excluded.display_name, updated_at = unixepoch()`)
+        .bind(crypto.randomUUID(), viewer, provider, digest, number.slice(-4), name).run();
+      return reply(200, 'saved', 'Penerima tersimpan.');
+    }
+
+    if (path === '/api/recipients/key' && request.method === 'POST') {
+      const key = 'sidaps_' + toHex(crypto.getRandomValues(new Uint8Array(32)));
+      await db.prepare('INSERT INTO private_recipient_api_keys (owner_id, key_hash) VALUES (?, ?) ON CONFLICT (owner_id) DO UPDATE SET key_hash = excluded.key_hash').bind(viewer, await keyHash(key)).run();
+      return Response.json({ key }, { headers });
+    }
+
+    if (path === '/api/recipients/key' && request.method === 'DELETE') {
+      await db.prepare('DELETE FROM private_recipient_api_keys WHERE owner_id = ?').bind(viewer).run();
+      return reply(200, 'revoked', 'Akses API daftar penerima dicabut.');
+    }
+
+    const id = /^\/api\/recipients\/([a-f0-9-]{36})$/.exec(path)?.[1];
+    if (id && request.method === 'DELETE') {
+      const result = await db.prepare('DELETE FROM private_recipients WHERE id = ? AND owner_id = ?').bind(id, viewer).run();
+      return result.meta.changes ? reply(200, 'deleted', 'Penerima dihapus.') : reply(404, 'not_listed', 'Penerima tidak ditemukan.');
+    }
+    return reply(405, 'method_not_allowed', 'Permintaan tidak didukung.');
+  } catch {
+    return reply(503, 'directory_unavailable', 'Daftar penerima sedang tidak bisa diakses. Coba lagi nanti.');
+  }
 }
 
 async function readLookup(request) {
@@ -33,8 +147,13 @@ export function createDemoWorker(page, lookup = fetch) {
 
       if (url.pathname === '/' && request.method === 'GET') {
         const liveMode = viewer && apiKey ? 'ready' : 'setup';
-        const body = page.replace('data-live-check="demo"', `data-live-check="${liveMode}"`);
+        const directoryMode = viewer && env.RECIPIENTS_DB && env.RECIPIENT_LOOKUP_KEY ? 'ready' : 'off';
+        const body = page.replace('data-live-check="demo"', `data-live-check="${liveMode}"`)
+          .replace('data-directory="off"', `data-directory="${directoryMode}"`);
         return new Response(body, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+      }
+      if (url.pathname === '/api/recipients' || url.pathname.startsWith('/api/recipients/')) {
+        return directoryRequest(request, url, viewer, env);
       }
       if (url.pathname !== '/api/account-inquiry') return reply(404, 'route_not_found', 'Halaman tidak tersedia.');
       if (request.method !== 'POST') return reply(405, 'method_not_allowed', 'Gunakan formulir pengecekan.');
