@@ -10,4 +10,4 @@ const [page, worker] = await Promise.all([
 const server = new URL('dist/server/', base);
 await mkdir(server, { recursive: true });
 await writeFile(new URL('index.js', server), `${worker}\nexport default createDemoWorker(${JSON.stringify(page)});\n`);
-await cp(new URL('tools/cek-rekening-private/migrations/', base), new URL('dist/drizzle/', base), { recursive: true });
+await cp(new URL('tools/cek-rekening-private/migrations/', base), new URL('dist/.openai/drizzle/', base), { recursive: true });
