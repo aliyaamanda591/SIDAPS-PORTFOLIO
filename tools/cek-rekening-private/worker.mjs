@@ -1,4 +1,4 @@
-const providerUrl = 'https://api.cekrekening.cloud/api/check.php';
+const finCloudBase = 'https://api.fincloud.my.id/v1';
 const bankCodes = new Set(['bca', 'bri', 'bni', 'mandiri']);
 const sampleNumbers = new Set(['0001230001', '0001230002', '0001230003', '0001230004']);
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -13,10 +13,10 @@ async function readLookup(request) {
     const { provider, number } = await request.json();
     if (typeof number !== 'string') return null;
     if (provider === 'dana' && /^08[1-9]\d{7,10}$/.test(number)) {
-      return { type: 'ewallet', product: 'dana', phone: number };
+      return { path: '/check/ewallet/DANA', body: { phone_number: number } };
     }
     if (bankCodes.has(provider) && /^\d{5,20}$/.test(number) && !sampleNumbers.has(number)) {
-      return { type: 'bank', bank: provider, account_number: number };
+      return { path: '/check/bank', body: { bank_code: provider, account_number: number } };
     }
     return null;
   } catch {
@@ -29,7 +29,7 @@ export function createDemoWorker(page, lookup = fetch) {
     async fetch(request, env) {
       const url = new URL(request.url);
       const viewer = request.headers.get('oai-authenticated-user-id');
-      const apiKey = env.CEKREKENING_API_KEY?.trim();
+      const apiKey = env.FINCLOUD_API_KEY?.trim();
 
       if (url.pathname === '/' && request.method === 'GET') {
         const liveMode = viewer && apiKey ? 'ready' : 'setup';
@@ -40,16 +40,16 @@ export function createDemoWorker(page, lookup = fetch) {
       if (request.method !== 'POST') return reply(405, 'method_not_allowed', 'Gunakan formulir pengecekan.');
       if (!viewer) return reply(401, 'sign_in_required', 'Masuk ke situs privat untuk memeriksa rekening.');
       if (request.headers.get('origin') !== url.origin) return reply(403, 'forbidden', 'Buka formulir dari situs privat ini.');
-      if (!apiKey) return reply(503, 'setup_required', 'Akses CekRekening.cloud belum aktif.');
+      if (!apiKey) return reply(503, 'setup_required', 'Kunci API FinCloud belum terpasang.');
 
       const payload = await readLookup(request);
       if (!payload) return reply(400, 'invalid_input', 'Periksa format nomor. Gunakan nomor milikmu pada bagian cek asli.');
 
       try {
-        const response = await lookup(providerUrl, {
+        const response = await lookup(finCloudBase + payload.path, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-API-KEY': apiKey },
-          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(payload.body),
           redirect: 'error',
           signal: AbortSignal.timeout(12000),
         });
@@ -63,10 +63,12 @@ export function createDemoWorker(page, lookup = fetch) {
         if (response.status === 429) return reply(429, 'rate_limited', 'Penyedia sedang membatasi permintaan. Coba lagi nanti.');
         if (response.ok) {
           const data = await response.json();
-          if (data?.status === 'not_found') return reply(404, 'account_not_found', 'Nama tidak ditemukan untuk nomor dan penyedia ini.');
           const name = typeof data?.name === 'string' ? data.name.trim() : '';
-          if (data?.status === 'success' && data.found === true && name && name.length <= 255) {
+          if (data?.status === true && name && name.length <= 255) {
             return Response.json({ status: 'found', name }, { headers });
+          }
+          if (data?.status === false) {
+            return reply(422, 'lookup_failed', 'FinCloud belum berhasil mendapatkan nama. Periksa nomor tujuan dan saldo sebelum mengulang.');
           }
         }
       } catch {

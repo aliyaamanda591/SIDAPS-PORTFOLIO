@@ -34,6 +34,7 @@
     .hero-copy { padding: 2.1rem 0 2.4rem 2.6rem; position: relative; z-index: 1; }
     h1 { font-size: clamp(2.1rem, 4.7vw, 3.6rem); line-height: 1.04; max-width: 10em; letter-spacing: -.05em; margin: 0 0 .85rem; }
     .hero p { color: #dae5ff; max-width: 31ch; margin: 0; line-height: 1.55; }
+    .hero-link { display: inline-block; margin-top: .9rem; padding: .55rem .85rem; border-radius: .6rem; color: #1d3f8f; background: white; font-weight: 700; text-decoration: none; }
     .preview { min-height: 100%; display: grid; place-items: center; position: relative; background: radial-gradient(ellipse at 62% 72%, #335dab 0, transparent 69%); }
     .preview::before, .preview::after { content: ''; width: 17rem; aspect-ratio: 1; border: 1px solid #8faffe45; border-radius: 50%; position: absolute; }
     .preview::after { width: 21rem; }
@@ -105,6 +106,7 @@
       <div class="hero-copy">
         <h1 id="page-title">Cek nama pemilik rekening</h1>
         <p>Pilih bank atau e-wallet dan coba simulasi cek nama penerima.</p>
+        <a class="hero-link" id="live-link" href="#live-panel" hidden>Cek rekening asli dengan FinCloud</a>
       </div>
       <div class="preview" aria-hidden="true">
         <div class="preview-card">
@@ -116,7 +118,7 @@
     </section>
     <div class="main-grid">
       <section class="panel" aria-labelledby="form-title">
-        <h2 id="form-title">Periksa akun</h2>
+        <h2 id="form-title">Periksa akun · Simulasi</h2>
         <div class="chooser" role="group" aria-label="Jenis akun">
           <button type="button" class="mode" data-mode="bank" aria-pressed="true">Bank</button>
           <button type="button" class="mode" data-mode="wallet" aria-pressed="false">E-wallet</button>
@@ -150,10 +152,10 @@
       </aside>
     </div>
     <details class="panel live-panel" id="live-panel" hidden>
-      <summary>Cek rekening asli</summary>
-      <p class="help" id="live-setup">Akses CekRekening.cloud belum aktif. Simulasi gratis tetap bisa digunakan di atas.</p>
+      <summary>Cek rekening asli dengan FinCloud</summary>
+      <p class="help" id="live-setup">Kunci API FinCloud belum terpasang. Simulasi gratis tetap tersedia.</p>
       <form id="live-form" novalidate hidden>
-        <p class="help">Coba rekening atau nomor DANA milikmu. Nomor tujuan akan dikirim ke CekRekening.cloud ketika kamu menekan tombol cek.</p>
+        <p class="help">Coba rekening atau nomor DANA milikmu. Nomor tujuan dikirim ke FinCloud ketika kamu menekan tombol cek.</p>
         <fieldset class="live-fields" id="live-fields">
           <label class="label" for="live-provider">Bank atau e-wallet</label>
           <div class="select-wrap">
@@ -175,7 +177,7 @@
       <div id="live-feedback" role="status">
         <p class="message" id="live-message"></p>
         <div class="result" id="live-result" hidden>
-          <span class="result-title">Nama penerima dari CekRekening.cloud</span>
+          <span class="result-title">Nama penerima dari FinCloud</span>
           <strong class="owner" id="live-owner"></strong>
           <p id="live-account-summary"></p>
         </div>
@@ -275,7 +277,13 @@
     selectMode('bank');
 
     const liveMode = document.body.dataset.liveCheck;
-    if (liveMode !== 'demo') byId('live-panel').hidden = false;
+    if (liveMode !== 'demo') {
+      const livePanel = byId('live-panel');
+      const liveLink = byId('live-link');
+      livePanel.hidden = false;
+      liveLink.hidden = false;
+      liveLink.addEventListener('click', () => { livePanel.open = true; });
+    }
     if (liveMode === 'ready') enableLiveCheck();
 
     function enableLiveCheck() {
@@ -300,7 +308,7 @@
       function selectLiveProvider() {
         const wallet = liveProvider.value === 'dana';
         byId('live-account-label').textContent = wallet ? 'Nomor HP DANA' : 'Nomor rekening';
-        byId('live-fee').textContent = 'Tarif sesuai dokumentasi ' + (wallet ? 'Rp500' : 'Rp700') + ' jika nama ditemukan.';
+        byId('live-fee').textContent = 'Tarif FinCloud ' + (wallet ? 'Rp10' : 'Rp20') + ' jika nama ditemukan.';
         liveAccount.value = '';
         resetLiveResult();
       }
@@ -325,7 +333,7 @@
         const providerCode = liveProvider.value;
         const providerName = liveProvider.selectedOptions[0].textContent;
         const raw = liveAccount.value.replace(/[\s-]/g, '');
-        const number = providerCode === 'dana' ? raw.replace(/^\+?62/, '0') : raw;
+        const number = providerCode === 'dana' ? raw.replace(/^\+?62/, '0').replace(/^8/, '08') : raw;
         resetLiveResult();
         const pattern = providerCode === 'dana' ? /^08[1-9]\d{7,10}$/ : /^\d{5,20}$/;
         if (!pattern.test(number)) {
