@@ -315,6 +315,29 @@ test('simpan gagal, ulangi dengan aman saat respons commit hilang, dan baca vers
   assert.equal(app.run('syncState'),'saved');
   assert.equal(backend.rows.get('a').data.userId,'Nama');
 });
+test('alamat Vercel dipakai untuk reset password',async()=>{
+  const url='https://milestone-seven-sage.vercel.app/';
+  const app=await setup(undefined,{url});
+  app.button('Lupa password').onclick();
+  app.field('auth-email').value='a@example.test';
+  await app.submit();
+  assert.deepEqual(app.calls[0],['reset',['a@example.test',{redirectTo:url}]]);
+});
+test('pembaruan satu preferensi mempertahankan isi catatan cloud lama',async()=>{
+  const backend=createBackend();
+  const legacy={
+    goals:[{...goal('lama',[deposit(1500000)]),date:'2027-12-01',stops:['Jakarta'],note:'Catatan lama'}],
+    active:'lama',theme:'ungu',pin:'lama',userId:'Pemilik',hide:false,idChanged:true
+  };
+  backend.rows.set('a',{data:structuredClone(legacy),updated_at:'2026-11-16T10:00:00.123456Z'});
+  const app=await setup(backend,{identity:user('a')});
+  assert.equal(backend.operations.filter(entry=>entry.operation!=='select').length,0);
+  app.run('S.hide=true;save()');
+  await app.run('writing');
+  const saved=backend.rows.get('a').data;
+  const {_milestoneWrite,loggedOut,...accountData}=saved;
+  assert.deepEqual(accountData,{...legacy,hide:true});
+});
 test('impor konfirmasi hanya ketika akun kosong dan sumber tetap tersedia',async()=>{
   const storage={celengan:JSON.stringify({goals:[goal('lama',[deposit(100)])]})};
   const app=await setup(undefined,{identity:user('a'),storage});
