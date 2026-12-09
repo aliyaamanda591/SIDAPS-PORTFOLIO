@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#f1f5fc">
+  <title>Cek Rekening · Demo SIDAPS</title>
+  <style>
+    :root {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #182543;
+      background: #f1f5fc;
+      font-synthesis: none;
+      --navy: #182543;
+      --muted: #50607b;
+      --line: #dce5f3;
+      --blue: #234fc3;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #3868e0; outline-offset: 3px; }
+    .wrap { width: min(100% - 3rem, 68rem); margin-inline: auto; }
+    .top { padding-block: 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; gap: .7rem; align-items: center; font-size: 1.05rem; font-weight: 750; }
+    .brand-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #244cbd; color: white; border-radius: .65rem; }
+    .brand-mark::before { content: ''; width: .55rem; height: 1rem; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(42deg); }
+    .demo-tag { padding: .35rem .75rem; border: 1px solid #d0dcf4; border-radius: 2rem; background: #e7efff; color: #244792; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+    .hero { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 15.5rem; overflow: hidden; align-items: center; border-radius: 1.5rem; background: #142953; color: white; }
+    .hero-copy { padding: 2.1rem 0 2.4rem 2.6rem; position: relative; z-index: 1; }
+    h1 { font-size: clamp(2.1rem, 4.7vw, 3.6rem); line-height: 1.04; max-width: 10em; letter-spacing: -.05em; margin: 0 0 .85rem; }
+    .hero p { color: #dae5ff; max-width: 31ch; margin: 0; line-height: 1.55; }
+    .preview { min-height: 100%; display: grid; place-items: center; position: relative; background: radial-gradient(ellipse at 62% 72%, #335dab 0, transparent 69%); }
+    .preview::before, .preview::after { content: ''; width: 17rem; aspect-ratio: 1; border: 1px solid #8faffe45; border-radius: 50%; position: absolute; }
+    .preview::after { width: 21rem; }
+    .preview-card { width: min(75%, 17.5rem); padding: 1.05rem; background: #f6faff; color: #182543; border: 1px solid white; border-radius: 1rem; box-shadow: 0 1rem 2.8rem #0b204e80, .65rem .65rem 0 #6c93e285; position: relative; z-index: 1; transform: rotate(-5deg); }
+    .preview-card span { display: block; }
+    .preview-title { font-size: .78rem; font-weight: 700; color: #244eae; }
+    .preview-name { font-size: 1.35rem; font-weight: 750; margin: .6rem 0 .25rem; }
+    .preview-number { color: #53617d; font: .82rem ui-monospace, monospace; }
+    .main-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.25rem; align-items: start; margin: 1.4rem 0 1.65rem; }
+    .panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.45rem; box-shadow: 0 .4rem 1.4rem #1a32670b; }
+    h2 { margin: 0 0 .45rem; font-size: 1.4rem; letter-spacing: -.025em; }
+    .help { color: var(--muted); margin: 0; line-height: 1.5; font-size: .94rem; }
+    .chooser { display: flex; gap: .35rem; padding: .3rem; background: #edf2fc; border-radius: .85rem; margin: 1.15rem 0; }
+    .mode { flex: 1; padding: .65rem .65rem; border: 1px solid transparent; border-radius: .65rem; background: transparent; color: #405477; font-weight: 700; }
+    .mode[aria-pressed="true"] { color: #2047ac; background: white; border-color: #d7e2f7; box-shadow: 0 2px 5px #234d9b10; }
+    .label { display: block; font-size: .9rem; font-weight: 700; margin: .95rem 0 .45rem; }
+    .control { color: var(--navy); width: 100%; min-height: 3rem; border: 1px solid #cbd7ee; border-radius: .7rem; background-color: #f9fbff; padding: .65rem .8rem; }
+    select.control { appearance: none; padding-right: 2.4rem; }
+    .select-wrap { position: relative; }
+    .select-wrap::after { content: ''; position: absolute; right: 1rem; top: 1.15rem; width: .5rem; height: .5rem; transform: rotate(45deg); border-right: 2px solid #52688d; border-bottom: 2px solid #52688d; pointer-events: none; }
+    .action { width: 100%; min-height: 3rem; margin-top: 1rem; border: 0; border-radius: .75rem; background: #234fc3; color: white; font-weight: 700; box-shadow: 0 .4rem 1.1rem #234fc32b; }
+    .action:hover { background: #193f9d; }
+    .sample { background: #e9f1ff; border: 1px solid #d3e2ff; border-radius: .85rem; padding: .95rem; margin-top: 1rem; }
+    .sample-name { font-weight: 700; }
+    code { font-size: 1rem; overflow-wrap: anywhere; }
+    .sample code { display: block; margin-top: .3rem; color: #234792; }
+    .fill { background: white; color: #2146a6; border: 1px solid #c6d8fb; border-radius: .6rem; min-height: 2.65rem; font-size: .9rem; padding: .4rem .7rem; margin-top: .75rem; font-weight: 700; }
+    .fill:hover { background: #f3f7ff; }
+    .notice { margin-top: 1rem; }
+    .result { border: 1px solid #abdacb; border-left: 4px solid #17845e; border-radius: .75rem; margin-top: 1rem; padding: .85rem 1rem; background: #edf9f3; overflow-wrap: anywhere; }
+    .result p { margin: .25rem 0 0; color: #365d53; }
+    .result-title { font-weight: 700; color: #116548; font-size: .86rem; }
+    .owner { display: block; font-size: 1.35rem; margin-top: .25rem; }
+    .message { color: #834c17; font-weight: 600; margin: .85rem 0 0; line-height: 1.45; }
+    .message:empty { margin: 0; }
+    footer { padding: 0 0 1.6rem; }
+    @media (max-width: 48rem) {
+      .main-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .hero-copy { padding-left: 1.65rem; }
+    }
+    @media (max-width: 36rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 1.65rem 1.2rem .6rem; }
+      .preview { min-height: 8rem; overflow: hidden; }
+      .preview::before { width: 11rem; }
+      .preview::after { width: 14rem; }
+      .preview-card { padding: .6rem .8rem; width: min(58%, 13rem); }
+      .preview-name { font-size: 1.05rem; margin: .3rem 0; }
+      .main-grid { margin-top: .9rem; }
+      .panel { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top wrap">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>SIDAPS</div>
+    <span class="demo-tag">Demo gratis</span>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Cek nama pemilik rekening</h1>
+        <p>Pilih bank atau e-wallet dan coba simulasi cek nama penerima.</p>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <div class="preview-card">
+          <span class="preview-title">Contoh hasil · BCA</span>
+          <span class="preview-name">Rani Pratama</span>
+          <span class="preview-number">•••• 0001</span>
+        </div>
+      </div>
+    </section>
+    <div class="main-grid">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Periksa akun</h2>
+        <div class="chooser" role="group" aria-label="Jenis akun">
+          <button type="button" class="mode" data-mode="bank" aria-pressed="true">Bank</button>
+          <button type="button" class="mode" data-mode="wallet" aria-pressed="false">E-wallet</button>
+        </div>
+        <form id="check-form" novalidate>
+          <label class="label" for="provider" id="provider-label">Pilih bank</label>
+          <div class="select-wrap"><select class="control" id="provider" required></select></div>
+          <label class="label" for="account" id="account-label">Nomor rekening</label>
+          <input class="control" id="account" type="text" inputmode="numeric" autocomplete="off" maxlength="28" required aria-describedby="sample-help">
+          <button type="submit" class="action">Cek nama penerima</button>
+        </form>
+        <div id="feedback" role="status">
+          <p class="message" id="message"></p>
+          <div class="result" id="result" hidden>
+            <span class="result-title">Nama ditemukan · Simulasi</span>
+            <strong class="owner" id="owner"></strong>
+            <p id="account-summary"></p>
+          </div>
+        </div>
+        <noscript><p class="message">Aktifkan JavaScript untuk menjalankan demo.</p></noscript>
+      </section>
+      <aside class="panel" aria-labelledby="sample-title">
+        <h2 id="sample-title">Nomor contoh</h2>
+        <p class="help" id="sample-help">Gunakan nomor contoh yang sesuai dengan pilihanmu.</p>
+        <div class="sample">
+          <div class="sample-name" id="sample-provider"></div>
+          <code id="sample-number"></code>
+          <button class="fill" type="button" id="fill-sample">Isi nomor contoh</button>
+        </div>
+        <p class="help notice">Nomor dan nama di demo ini fiktif. Pengecekan berlangsung di browser tanpa biaya.</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap help">SIDAPS · Demo cek rekening</footer>
+  <script>
+    const examples = {
+      bank: [
+        { provider: 'BCA', number: '0001230001', name: 'Rani Pratama' },
+        { provider: 'BRI', number: '0001230002', name: 'Dimas Wicaksono' },
+        { provider: 'BNI', number: '0001230003', name: 'Sinta Larasati' },
+        { provider: 'Mandiri', number: '0001230004', name: 'Fajar Mahendra' },
+      ],
+      wallet: [
+        { provider: 'DANA', number: '080000000001', name: 'Nadia Pertiwi' },
+        { provider: 'GoPay', number: '080000000002', name: 'Arif Pranata' },
+        { provider: 'OVO', number: '080000000003', name: 'Dewi Anggraini' },
+        { provider: 'ShopeePay', number: '080000000004', name: 'Maya Kurnia' },
+      ],
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const form = byId('check-form');
+    const provider = byId('provider');
+    const account = byId('account');
+    const message = byId('message');
+    const result = byId('result');
+    const modes = document.querySelectorAll('[data-mode]');
+    let mode = 'bank';
+
+    function clearResult() {
+      result.hidden = true;
+      message.textContent = '';
+      account.removeAttribute('aria-invalid');
+    }
+
+    function currentExample() {
+      return examples[mode][provider.selectedIndex];
+    }
+
+    function showExample() {
+      const example = currentExample();
+      byId('sample-provider').textContent = example.provider;
+      byId('sample-number').textContent = example.number;
+      account.placeholder = example.number;
+    }
+
+    function selectMode(nextMode) {
+      mode = nextMode;
+      const bank = mode === 'bank';
+      modes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+      byId('provider-label').textContent = bank ? 'Pilih bank' : 'Pilih e-wallet';
+      byId('account-label').textContent = bank ? 'Nomor rekening' : 'Nomor HP e-wallet';
+      provider.replaceChildren(...examples[mode].map(({ provider: name }) => new Option(name)));
+      account.value = '';
+      showExample();
+      clearResult();
+    }
+
+    modes.forEach((button) => button.addEventListener('click', () => {
+      if (mode !== button.dataset.mode) selectMode(button.dataset.mode);
+    }));
+    provider.addEventListener('change', () => {
+      showExample();
+      clearResult();
+    });
+    account.addEventListener('input', clearResult);
+    byId('fill-sample').addEventListener('click', () => {
+      account.value = currentExample().number;
+      clearResult();
+      account.focus();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearResult();
+      let number = account.value.trim().replace(/[\s-]/g, '');
+      if (mode === 'wallet') number = number.replace(/^\+?62/, '0');
+      if (!/^\d{5,20}$/.test(number)) {
+        message.textContent = 'Masukkan 5–20 digit atau gunakan tombol “Isi nomor contoh”.';
+        account.setAttribute('aria-invalid', 'true');
+        account.focus();
+        return;
+      }
+      const example = currentExample();
+      if (number !== example.number) {
+        message.textContent = 'Nomor ini tidak ada di data demo. Gunakan nomor contoh untuk ' + example.provider + '.';
+        return;
+      }
+      byId('owner').textContent = example.name;
+      byId('account-summary').textContent = example.provider + ' · •••• ' + number.slice(-4);
+      result.hidden = false;
+    });
+
+    selectMode('bank');
+  </script>
+</body>
+</html>
