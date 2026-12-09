@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="theme-color" content="#f1f5fc">
   <title>Cek Rekening · Demo SIDAPS</title>
   <style>
@@ -69,6 +69,13 @@
     .owner { display: block; font-size: 1.35rem; margin-top: .25rem; }
     .message { color: #834c17; font-weight: 600; margin: .85rem 0 0; line-height: 1.45; }
     .message:empty { margin: 0; }
+    .live-panel { margin-bottom: 1.65rem; }
+    .live-panel summary { cursor: pointer; font-size: 1.2rem; font-weight: 750; }
+    .live-panel summary + p, .live-panel .help { margin-top: .75rem; }
+    .live-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .live-consent { display: flex; align-items: flex-start; gap: .6rem; margin-top: .8rem; line-height: 1.45; }
+    .live-consent input { margin: .25rem 0 0; }
+    .action:disabled { opacity: .55; cursor: default; }
     footer { padding: 0 0 1.6rem; }
     @media (max-width: 48rem) {
       .main-grid { grid-template-columns: 1fr; gap: 1rem; }
@@ -88,7 +95,7 @@
     }
   </style>
 </head>
-<body>
+<body data-live-check="demo">
   <header class="top wrap">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>SIDAPS</div>
     <span class="demo-tag">Demo gratis</span>
@@ -142,6 +149,38 @@
         <p class="help notice">Nomor dan nama di demo ini fiktif. Pengecekan berlangsung di browser tanpa biaya.</p>
       </aside>
     </div>
+    <details class="panel live-panel" id="live-panel" hidden>
+      <summary>Cek rekening asli</summary>
+      <p class="help" id="live-setup">Akses CekRekening.cloud belum aktif. Simulasi gratis tetap bisa digunakan di atas.</p>
+      <form id="live-form" novalidate hidden>
+        <p class="help">Coba rekening atau nomor DANA milikmu. Nomor tujuan akan dikirim ke CekRekening.cloud ketika kamu menekan tombol cek.</p>
+        <fieldset class="live-fields" id="live-fields">
+          <label class="label" for="live-provider">Bank atau e-wallet</label>
+          <div class="select-wrap">
+            <select class="control" id="live-provider">
+              <option value="bca">BCA</option>
+              <option value="bri">BRI</option>
+              <option value="bni">BNI</option>
+              <option value="mandiri">Mandiri</option>
+              <option value="dana">DANA</option>
+            </select>
+          </div>
+          <label class="label" for="live-account" id="live-account-label">Nomor rekening</label>
+          <input class="control" id="live-account" type="text" inputmode="numeric" maxlength="28" autocomplete="off" aria-describedby="live-fee">
+          <p class="help" id="live-fee"></p>
+          <label class="live-consent"><input type="checkbox" id="live-consent"><span>Saya setuju mengirim satu nomor ini dan memakai saldo jika nama ditemukan.</span></label>
+          <button type="submit" class="action" id="live-submit" disabled>Cek satu nomor</button>
+        </fieldset>
+      </form>
+      <div id="live-feedback" role="status">
+        <p class="message" id="live-message"></p>
+        <div class="result" id="live-result" hidden>
+          <span class="result-title">Nama penerima dari CekRekening.cloud</span>
+          <strong class="owner" id="live-owner"></strong>
+          <p id="live-account-summary"></p>
+        </div>
+      </div>
+    </details>
   </main>
   <footer class="wrap help">SIDAPS · Demo cek rekening</footer>
   <script>
@@ -234,6 +273,94 @@
     });
 
     selectMode('bank');
+
+    const liveMode = document.body.dataset.liveCheck;
+    if (liveMode !== 'demo') byId('live-panel').hidden = false;
+    if (liveMode === 'ready') enableLiveCheck();
+
+    function enableLiveCheck() {
+      const liveForm = byId('live-form');
+      const liveFields = byId('live-fields');
+      const liveProvider = byId('live-provider');
+      const liveAccount = byId('live-account');
+      const consent = byId('live-consent');
+      const submit = byId('live-submit');
+      const feedback = byId('live-message');
+      const liveResult = byId('live-result');
+
+      function resetLiveResult() {
+        consent.checked = false;
+        submit.disabled = true;
+        feedback.textContent = '';
+        liveResult.hidden = true;
+        byId('live-owner').textContent = '';
+        byId('live-account-summary').textContent = '';
+      }
+
+      function selectLiveProvider() {
+        const wallet = liveProvider.value === 'dana';
+        byId('live-account-label').textContent = wallet ? 'Nomor HP DANA' : 'Nomor rekening';
+        byId('live-fee').textContent = 'Tarif sesuai dokumentasi ' + (wallet ? 'Rp500' : 'Rp700') + ' jika nama ditemukan.';
+        liveAccount.value = '';
+        resetLiveResult();
+      }
+
+      byId('live-setup').hidden = true;
+      liveForm.hidden = false;
+      selectLiveProvider();
+      liveProvider.addEventListener('change', selectLiveProvider);
+      liveAccount.addEventListener('input', resetLiveResult);
+      consent.addEventListener('change', () => { submit.disabled = !consent.checked; });
+      byId('live-panel').addEventListener('toggle', (event) => {
+        if (!event.currentTarget.open && !liveFields.disabled) {
+          liveAccount.value = '';
+          resetLiveResult();
+        }
+      });
+
+      liveForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!consent.checked || liveFields.disabled) return;
+
+        const providerCode = liveProvider.value;
+        const providerName = liveProvider.selectedOptions[0].textContent;
+        const raw = liveAccount.value.replace(/[\s-]/g, '');
+        const number = providerCode === 'dana' ? raw.replace(/^\+?62/, '0') : raw;
+        resetLiveResult();
+        const pattern = providerCode === 'dana' ? /^08[1-9]\d{7,10}$/ : /^\d{5,20}$/;
+        if (!pattern.test(number)) {
+          feedback.textContent = 'Periksa format nomor tujuan, lalu centang persetujuan lagi.';
+          liveAccount.focus();
+          return;
+        }
+
+        liveFields.disabled = true;
+        feedback.textContent = 'Sedang memeriksa satu nomor…';
+        try {
+          const response = await fetch('/api/account-inquiry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ provider: providerCode, number }),
+            redirect: 'error',
+          });
+          const data = await response.json();
+          if (response.ok && data.status === 'found') {
+            byId('live-owner').textContent = data.name;
+            byId('live-account-summary').textContent = providerName + ' · •••• ' + number.slice(-4);
+            feedback.textContent = '';
+            liveResult.hidden = false;
+          } else {
+            feedback.textContent = data.message;
+          }
+        } catch {
+          feedback.textContent = 'Hasil belum diterima. Periksa saldo di dashboard penyedia sebelum mengulang.';
+        } finally {
+          liveFields.disabled = false;
+          liveAccount.value = '';
+          if (!byId('live-panel').open) resetLiveResult();
+        }
+      });
+    }
   </script>
 </body>
 </html>
