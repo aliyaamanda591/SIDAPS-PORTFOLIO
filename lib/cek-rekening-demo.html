@@ -5,104 +5,127 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <meta name="theme-color" content="#f1f5fc">
+  <meta name="theme-color" content="#f4f7f6">
   <title>Cek Rekening · Demo SIDAPS</title>
   <style>
     :root {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      color: #182543;
-      background: #f1f5fc;
+      font: 100%/1.5 'Segoe UI', system-ui, sans-serif;
+      color: #162a3a;
+      background: #f4f7f6;
       font-synthesis: none;
-      --navy: #182543;
-      --muted: #50607b;
-      --line: #dce5f3;
-      --blue: #234fc3;
+      --paper: #fff;
+      --ink: #162a3a;
+      --muted: #506676;
+      --line: #dbe6e8;
+      --teal: #086758;
+      --soft: #e8f6f0;
+      --motion: 160ms ease;
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
     body { margin: 0; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 3px solid #3868e0; outline-offset: 3px; }
-    .wrap { width: min(100% - 3rem, 68rem); margin-inline: auto; }
-    .top { padding-block: 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .brand { display: flex; gap: .7rem; align-items: center; font-size: 1.05rem; font-weight: 750; }
-    .brand-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #244cbd; color: white; border-radius: .65rem; }
-    .brand-mark::before { content: ''; width: .55rem; height: 1rem; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(42deg); }
-    .demo-tag { padding: .35rem .75rem; border: 1px solid #d0dcf4; border-radius: 2rem; background: #e7efff; color: #244792; font-size: .82rem; font-weight: 700; white-space: nowrap; }
-    .hero { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 15.5rem; overflow: hidden; align-items: center; border-radius: 1.5rem; background: #142953; color: white; }
-    .hero-copy { padding: 2.1rem 0 2.4rem 2.6rem; position: relative; z-index: 1; }
-    h1 { font-size: clamp(2.1rem, 4.7vw, 3.6rem); line-height: 1.04; max-width: 10em; letter-spacing: -.05em; margin: 0 0 .85rem; }
-    .hero p { color: #dae5ff; max-width: 31ch; margin: 0; line-height: 1.55; }
-    .hero-link { display: inline-block; margin-top: .9rem; padding: .55rem .85rem; border-radius: .6rem; color: #1d3f8f; background: white; font-weight: 700; text-decoration: none; }
-    .preview { min-height: 100%; display: grid; place-items: center; position: relative; background: radial-gradient(ellipse at 62% 72%, #335dab 0, transparent 69%); }
-    .preview::before, .preview::after { content: ''; width: 17rem; aspect-ratio: 1; border: 1px solid #8faffe45; border-radius: 50%; position: absolute; }
-    .preview::after { width: 21rem; }
-    .preview-card { width: min(75%, 17.5rem); padding: 1.05rem; background: #f6faff; color: #182543; border: 1px solid white; border-radius: 1rem; box-shadow: 0 1rem 2.8rem #0b204e80, .65rem .65rem 0 #6c93e285; position: relative; z-index: 1; transform: rotate(-5deg); }
-    .preview-card span { display: block; }
-    .preview-title { font-size: .78rem; font-weight: 700; color: #244eae; }
-    .preview-name { font-size: 1.35rem; font-weight: 750; margin: .6rem 0 .25rem; }
-    .preview-number { color: #53617d; font: .82rem ui-monospace, monospace; }
-    .main-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.25rem; align-items: start; margin: 1.4rem 0 1.65rem; }
-    .panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.45rem; box-shadow: 0 .4rem 1.4rem #1a32670b; }
-    h2 { margin: 0 0 .45rem; font-size: 1.4rem; letter-spacing: -.025em; }
-    .help { color: var(--muted); margin: 0; line-height: 1.5; font-size: .94rem; }
-    .chooser { display: flex; gap: .35rem; padding: .3rem; background: #edf2fc; border-radius: .85rem; margin: 1.15rem 0; }
-    .mode { flex: 1; padding: .65rem .65rem; border: 1px solid transparent; border-radius: .65rem; background: transparent; color: #405477; font-weight: 700; }
-    .mode[aria-pressed="true"] { color: #2047ac; background: white; border-color: #d7e2f7; box-shadow: 0 2px 5px #234d9b10; }
-    .label { display: block; font-size: .9rem; font-weight: 700; margin: .95rem 0 .45rem; }
-    .control { color: var(--navy); width: 100%; min-height: 3rem; border: 1px solid #cbd7ee; border-radius: .7rem; background-color: #f9fbff; padding: .65rem .8rem; }
-    select.control { appearance: none; padding-right: 2.4rem; }
+    :focus-visible { outline: 3px solid #168375; outline-offset: 3px; }
+    .wrap { width: min(calc(100% - 3rem), 64rem); margin-inline: auto; }
+    .top { min-height: 4.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; gap: .65rem; align-items: center; font-size: 1.04rem; font-weight: 800; letter-spacing: .12em; }
+    .brand-mark { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; color: white; background: var(--teal); border-radius: .7rem; }
+    .brand-mark::before, .preview-seal::before, .result-title::before { content: ''; width: .43rem; height: .78rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(43deg); }
+    .demo-tag { color: #35535b; font-size: .875rem; font-weight: 650; }
+    .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 1.55rem; background: radial-gradient(ellipse at 81% 113%, #176f67, transparent 51%), #122b3b; color: white; }
+    .hero-copy { padding: clamp(1.5rem, 4vw, 2.65rem); }
+    h1 { max-width: 13ch; margin: 0 0 .65rem; font-size: clamp(2rem, 5.1vw, 3.35rem); font-weight: 780; line-height: 1.04; letter-spacing: -.048em; text-wrap: balance; }
+    .hero p { color: #d6e6e9; margin: 0; max-width: 39ch; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: .55rem 1.1rem; }
+    .hero-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .25rem; color: #b4eedb; font-size: .9rem; font-weight: 680; text-underline-offset: .25rem; }
+    .hero-link:hover { color: #fff; }
+    .hero :focus-visible { outline-color: #b4eedb; }
+    .preview { position: relative; display: grid; min-height: 10rem; height: 100%; place-items: center; }
+    .preview::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#82c9bf23 1px, transparent 1px), linear-gradient(90deg, #82c9bf23 1px, transparent 1px); background-size: 1.75rem 1.75rem; mask-image: radial-gradient(ellipse, black, transparent 74%); }
+    .preview-card { position: relative; display: grid; width: min(68%, 14.5rem); min-height: 7.8rem; padding: 1.05rem; border: 1px solid #a1ddca75; border-radius: 1.15rem; background: linear-gradient(150deg, #dff8ed, #b3e9d7); box-shadow: .7rem .75rem 0 #a8e2cc23, 0 1.1rem 2.5rem #0b293880; transform: rotate(-7deg); }
+    .preview-card::before { content: ''; width: 1.7rem; height: 1.15rem; border: 1px solid #3684776e; border-radius: .3rem; background: linear-gradient(90deg, transparent 45%, #3684776e 46%, #3684776e 54%, transparent 55%), linear-gradient(transparent 45%, #3684776e 46%, #3684776e 54%, transparent 55%); }
+    .preview-card::after { content: ''; width: 58%; height: .35rem; align-self: end; border-radius: 1rem; background: #468a7e6e; box-shadow: 0 -.9rem 0 #73a89c78; }
+    .preview-seal { position: absolute; display: grid; place-items: center; right: .85rem; bottom: .8rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--teal); color: white; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1rem; align-items: start; margin-block: 1.15rem; }
+    .panel { min-width: 0; padding: clamp(1.05rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 1.25rem; background: var(--paper); box-shadow: 0 5px 22px #1c455506; }
+    .panel-primary { border-color: #c8ddd8; box-shadow: 0 7px 25px #123b3110; }
+    h2 { margin: 0 0 .3rem; font-size: clamp(1.27rem, 3vw, 1.55rem); line-height: 1.2; font-weight: 760; letter-spacing: -.025em; }
+    .help { color: var(--muted); margin: 0; font-size: .9375rem; line-height: 1.55; }
+    .chooser { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; margin: 1.05rem 0; padding: .25rem; border-radius: .8rem; background: #eef3f4; }
+    .mode { min-height: 2.65rem; padding: .5rem; border: 1px solid transparent; border-radius: .62rem; background: transparent; color: #415b68; font-weight: 680; transition: color var(--motion), background-color var(--motion), box-shadow var(--motion); }
+    .mode:hover { color: var(--teal); }
+    .mode[aria-pressed="true"] { color: #075e51; background: white; border-color: #d6e5e2; box-shadow: 0 2px 5px #1b3c3412; }
+    .form-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.34fr); gap: .8rem; }
+    .label { display: block; margin: .85rem 0 .35rem; font-size: .9rem; font-weight: 700; }
+    .form-fields .label { margin-top: 0; }
+    .control { width: 100%; min-height: 3rem; border: 1px solid #c9d9dd; border-radius: .72rem; color: var(--ink); background: #fcfefe; padding: .55rem .75rem; transition: background-color var(--motion), border-color var(--motion), box-shadow var(--motion); }
+    .control::placeholder { color: #647988; }
+    .control:hover { border-color: #91aeb3; }
+    .control:focus { border-color: #218a79; box-shadow: 0 0 0 3px #218a791a; }
+    .control[aria-invalid="true"] { border-color: #b66b3e; }
+    select.control { appearance: none; padding-right: 2.25rem; }
     .select-wrap { position: relative; }
-    .select-wrap::after { content: ''; position: absolute; right: 1rem; top: 1.15rem; width: .5rem; height: .5rem; transform: rotate(45deg); border-right: 2px solid #52688d; border-bottom: 2px solid #52688d; pointer-events: none; }
-    .action { width: 100%; min-height: 3rem; margin-top: 1rem; border: 0; border-radius: .75rem; background: #234fc3; color: white; font-weight: 700; box-shadow: 0 .4rem 1.1rem #234fc32b; }
-    .action:hover { background: #193f9d; }
-    .sample { background: #e9f1ff; border: 1px solid #d3e2ff; border-radius: .85rem; padding: .95rem; margin-top: 1rem; }
-    .sample-name { font-weight: 700; }
-    code { font-size: 1rem; overflow-wrap: anywhere; }
-    .sample code { display: block; margin-top: .3rem; color: #234792; }
-    .fill { background: white; color: #2146a6; border: 1px solid #c6d8fb; border-radius: .6rem; min-height: 2.65rem; font-size: .9rem; padding: .4rem .7rem; margin-top: .75rem; font-weight: 700; }
-    .fill:hover { background: #f3f7ff; }
-    .notice { margin-top: 1rem; }
-    .result { border: 1px solid #abdacb; border-left: 4px solid #17845e; border-radius: .75rem; margin-top: 1rem; padding: .85rem 1rem; background: #edf9f3; overflow-wrap: anywhere; }
-    .result p { margin: .25rem 0 0; color: #365d53; }
-    .result-title { font-weight: 700; color: #116548; font-size: .86rem; }
-    .owner { display: block; font-size: 1.35rem; margin-top: .25rem; }
-    .message { color: #834c17; font-weight: 600; margin: .85rem 0 0; line-height: 1.45; }
+    .select-wrap::after, summary::after { content: ''; width: .48rem; height: .48rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+    .select-wrap::after { color: #496775; position: absolute; top: 1.16rem; right: .95rem; pointer-events: none; }
+    .action, .fill { min-height: 2.75rem; border-radius: .72rem; font-weight: 700; transition: background-color var(--motion), border-color var(--motion), box-shadow var(--motion), transform var(--motion); }
+    .action { width: 100%; min-height: 3rem; padding: .6rem .85rem; margin-top: .95rem; border: 1px solid transparent; color: white; background: var(--teal); box-shadow: 0 4px 10px #09675728; }
+    .action:hover:not(:disabled) { background: #06574d; box-shadow: 0 6px 14px #09675735; }
+    .action:active:not(:disabled), .fill:active:not(:disabled) { transform: translateY(1px); }
+    .action:disabled, .fill:disabled { opacity: .58; cursor: wait; }
+    .fill { padding: .45rem .8rem; margin-top: .65rem; border: 1px solid #bfd6d1; color: #0c6559; background: white; font-size: .9rem; }
+    .fill:hover:not(:disabled) { background: #f0f9f5; border-color: #8ab8ae; }
+    .sample { padding: .9rem; margin-top: .85rem; border: 1px solid #d3e9df; border-radius: .88rem; background: var(--soft); }
+    .sample-name { color: #14584e; font-size: .9rem; font-weight: 750; }
+    code { font-size: .95rem; overflow-wrap: anywhere; }
+    .sample code { display: block; margin-top: .15rem; color: var(--ink); font-size: clamp(1.05rem, 3vw, 1.22rem); font-weight: 650; }
+    .sample .fill { width: 100%; }
+    .notice { margin-top: .7rem; }
+    .result { margin-top: .9rem; padding: .8rem .95rem; border: 1px solid #bddfd1; border-radius: .83rem; background: #eff9f4; overflow-wrap: anywhere; animation: result-in 180ms ease-out both; }
+    @keyframes result-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .result p { color: #395d52; margin: .2rem 0 0; }
+    .result-title { display: flex; align-items: center; gap: .5rem; color: #14604d; font-size: .875rem; font-weight: 750; }
+    .result-title::before { width: .34rem; height: .6rem; margin-inline: .15rem; }
+    .owner { display: block; margin-top: .25rem; font-size: 1.35rem; line-height: 1.25; }
+    .message { margin: .75rem 0 0; color: #75491c; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
     .message:empty { margin: 0; }
-    .live-panel { margin-bottom: 1.65rem; }
-    .live-panel summary { cursor: pointer; font-size: 1.2rem; font-weight: 750; }
-    .live-panel summary + p, .live-panel .help { margin-top: .75rem; }
-    .directory-panel { margin-top: 1.4rem; }
-    .directory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: .75rem; }
+    .directory-panel, .live-panel { margin-block: 1rem; scroll-margin-top: 1rem; }
+    .directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem 1.35rem; margin-top: .6rem; }
     .directory-grid > * { min-width: 0; }
-    .directory-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
-    .directory-actions button { width: auto; margin: 0; padding-inline: .9rem; }
-    .directory-api { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .9rem; }
-    .directory-api summary { cursor: pointer; font-weight: 750; }
-    .directory-api .help { margin-top: .55rem; }
+    .directory-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .85rem; }
+    .directory-actions button { width: auto; margin: 0; padding-inline: .85rem; }
+    .directory-api { margin-top: .65rem; padding-inline: .75rem; border: 1px solid var(--line); border-radius: .75rem; background: #fafcfc; }
+    .directory-api[open] { padding-bottom: .75rem; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: 2.8rem; padding-block: .45rem; cursor: pointer; font-weight: 710; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { flex: none; margin-right: .2rem; color: var(--teal); transition: transform var(--motion); }
+    details[open] > summary::after { transform: rotate(225deg) translateY(-2px); }
+    .directory-api .help, .live-panel .help { margin-top: .55rem; }
     .directory-key { margin-top: .75rem; }
-    .live-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
-    .live-consent { display: flex; align-items: flex-start; gap: .6rem; margin-top: .8rem; line-height: 1.45; }
-    .live-consent input { margin: .25rem 0 0; }
-    .action:disabled { opacity: .55; cursor: default; }
-    footer { padding: 0 0 1.6rem; }
-    @media (max-width: 48rem) {
-      .main-grid { grid-template-columns: 1fr; gap: 1rem; }
-      .directory-grid { grid-template-columns: 1fr; }
-      .hero-copy { padding-left: 1.65rem; }
+    .control::file-selector-button { margin-inline-end: .55rem; padding: .32rem .55rem; border: 1px solid #bfd6d1; border-radius: .42rem; color: var(--teal); background: #f2faf6; font: inherit; font-size: .875rem; cursor: pointer; }
+    .live-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .live-consent { display: flex; align-items: flex-start; gap: .55rem; margin-top: .8rem; line-height: 1.45; }
+    .live-consent input { margin: .25rem 0 0; accent-color: var(--teal); }
+    footer { padding-block: .45rem 1.5rem; }
+    @media (max-width: 47rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .main-grid { grid-template-columns: 1fr  minmax(12rem, .65fr); gap: .8rem; }
+      .form-fields { grid-template-columns: 1fr; gap: .7rem; }
     }
     @media (max-width: 36rem) {
-      .wrap { width: calc(100% - 1.5rem); }
-      .hero { grid-template-columns: 1fr; }
-      .hero-copy { padding: 1.65rem 1.2rem .6rem; }
-      .preview { min-height: 8rem; overflow: hidden; }
-      .preview::before { width: 11rem; }
-      .preview::after { width: 14rem; }
-      .preview-card { padding: .6rem .8rem; width: min(58%, 13rem); }
-      .preview-name { font-size: 1.05rem; margin: .3rem 0; }
-      .main-grid { margin-top: .9rem; }
-      .panel { padding: 1.05rem; }
+      .top { min-height: 3.55rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); border-radius: 1.05rem; }
+      .hero-copy { padding: 1.2rem; }
+      .preview { display: none; }
+      .hero-links { gap: 0 .85rem; }
+      .main-grid, .directory-grid { grid-template-columns: 1fr; }
+      .main-grid { margin-block: .85rem; }
+      .panel { border-radius: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -115,18 +138,55 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <h1 id="page-title">Cek nama pemilik rekening</h1>
-        <p>Pilih bank atau e-wallet dan coba simulasi cek nama penerima.</p>
+        <p id="hero-description">Pilih bank atau e-wallet untuk mencoba formulir cek nama penerima.</p><div class="hero-links">
         <a class="hero-link" id="directory-link" href="#directory" hidden>Daftar penerima privat</a>
-        <a class="hero-link" id="live-link" href="#live-panel" hidden>Cek rekening asli dengan FinCloud</a>
+        <a class="hero-link" id="live-link" href="#live-panel" hidden>Cek rekening asli dengan FinCloud</a></div>
       </div>
       <div class="preview" aria-hidden="true">
-        <div class="preview-card">
-          <span class="preview-title">Contoh hasil · BCA</span>
-          <span class="preview-name">Rani Pratama</span>
-          <span class="preview-number">•••• 0001</span>
-        </div>
+        <div class="preview-card"><span class="preview-seal"></span></div>
       </div>
     </section>
+    <div class="main-grid">
+      <section class="panel panel-primary" aria-labelledby="form-title">
+        <h2 id="form-title">Periksa akun · Simulasi</h2>
+        <div class="chooser" role="group" aria-label="Jenis akun">
+          <button type="button" class="mode" data-mode="bank" aria-pressed="true">Bank</button>
+          <button type="button" class="mode" data-mode="wallet" aria-pressed="false">E-wallet</button>
+        </div>
+        <form id="check-form" novalidate>
+          <div class="form-fields">
+            <div>
+              <label class="label" for="provider" id="provider-label">Pilih bank</label>
+              <div class="select-wrap"><select class="control" id="provider" required></select></div>
+            </div>
+            <div>
+              <label class="label" for="account" id="account-label">Nomor rekening</label>
+              <input class="control" id="account" type="text" inputmode="numeric" autocomplete="off" maxlength="28" required aria-describedby="sample-help">
+            </div>
+          </div>
+          <button type="submit" class="action">Cek nama penerima</button>
+        </form>
+        <div id="feedback" role="status">
+          <p class="message" id="message"></p>
+          <div class="result" id="result" hidden>
+            <span class="result-title" id="result-title">Nama ditemukan · Simulasi</span>
+            <strong class="owner" id="owner"></strong>
+            <p id="account-summary"></p>
+          </div>
+        </div>
+        <noscript><p class="message">Aktifkan JavaScript untuk menjalankan demo.</p></noscript>
+      </section>
+      <aside class="panel" aria-labelledby="sample-title">
+        <h2 id="sample-title">Nomor contoh</h2>
+        <p class="help" id="sample-help">Gunakan nomor contoh yang sesuai dengan pilihanmu.</p>
+        <div class="sample">
+          <div class="sample-name" id="sample-provider"></div>
+          <code id="sample-number"></code>
+          <button class="fill" type="button" id="fill-sample">Isi nomor contoh</button>
+        </div>
+        <p class="help notice">Nomor dan nama contoh di atas fiktif.</p>
+      </aside>
+    </div>
     <section class="panel directory-panel" id="directory" aria-labelledby="directory-title" hidden>
       <h2 id="directory-title">Daftar penerima privat</h2>
       <p class="help">Simpan nomor dengan izin pemiliknya. Pengecekan memakai daftar ini tanpa biaya API per cek.</p>
@@ -188,41 +248,6 @@
         </div>
       </div>
     </section>
-    <div class="main-grid">
-      <section class="panel" aria-labelledby="form-title">
-        <h2 id="form-title">Periksa akun · Simulasi</h2>
-        <div class="chooser" role="group" aria-label="Jenis akun">
-          <button type="button" class="mode" data-mode="bank" aria-pressed="true">Bank</button>
-          <button type="button" class="mode" data-mode="wallet" aria-pressed="false">E-wallet</button>
-        </div>
-        <form id="check-form" novalidate>
-          <label class="label" for="provider" id="provider-label">Pilih bank</label>
-          <div class="select-wrap"><select class="control" id="provider" required></select></div>
-          <label class="label" for="account" id="account-label">Nomor rekening</label>
-          <input class="control" id="account" type="text" inputmode="numeric" autocomplete="off" maxlength="28" required aria-describedby="sample-help">
-          <button type="submit" class="action">Cek nama penerima</button>
-        </form>
-        <div id="feedback" role="status">
-          <p class="message" id="message"></p>
-          <div class="result" id="result" hidden>
-            <span class="result-title" id="result-title">Nama ditemukan · Simulasi</span>
-            <strong class="owner" id="owner"></strong>
-            <p id="account-summary"></p>
-          </div>
-        </div>
-        <noscript><p class="message">Aktifkan JavaScript untuk menjalankan demo.</p></noscript>
-      </section>
-      <aside class="panel" aria-labelledby="sample-title">
-        <h2 id="sample-title">Nomor contoh</h2>
-        <p class="help" id="sample-help">Gunakan nomor contoh yang sesuai dengan pilihanmu.</p>
-        <div class="sample">
-          <div class="sample-name" id="sample-provider"></div>
-          <code id="sample-number"></code>
-          <button class="fill" type="button" id="fill-sample">Isi nomor contoh</button>
-        </div>
-        <p class="help notice">Nomor dan nama contoh di atas fiktif.</p>
-      </aside>
-    </div>
     <details class="panel live-panel" id="live-panel" hidden>
       <summary>Cek rekening asli dengan FinCloud</summary>
       <p class="help" id="live-setup">Kunci API FinCloud belum terpasang. Simulasi gratis tetap tersedia.</p>
@@ -284,7 +309,10 @@
     let lookupVersion = 0;
     const directoryReady = document.body.dataset.directory === 'ready';
 
-    if (directoryReady) byId('form-title').textContent = 'Periksa akun';
+    if (directoryReady) {
+      byId('form-title').textContent = 'Periksa akun';
+      byId('hero-description').textContent = 'Cek nama dari daftar privat atau coba dengan nomor contoh.';
+    }
 
     function clearResult() {
       lookupVersion += 1;
