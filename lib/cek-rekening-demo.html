@@ -211,7 +211,7 @@
         <div id="feedback" role="status">
           <p class="message" id="message"></p>
           <div class="result" id="result" hidden>
-            <span class="result-title">Nama ditemukan · Simulasi</span>
+            <span class="result-title" id="result-title">Nama ditemukan · Simulasi</span>
             <strong class="owner" id="owner"></strong>
             <p id="account-summary"></p>
           </div>
@@ -226,7 +226,7 @@
           <code id="sample-number"></code>
           <button class="fill" type="button" id="fill-sample">Isi nomor contoh</button>
         </div>
-        <p class="help notice">Nomor dan nama di demo ini fiktif. Pengecekan berlangsung di browser tanpa biaya.</p>
+        <p class="help notice">Nomor dan nama contoh di atas fiktif.</p>
       </aside>
     </div>
     <details class="panel live-panel" id="live-panel" hidden>
@@ -287,8 +287,13 @@
     const result = byId('result');
     const modes = document.querySelectorAll('[data-mode]');
     let mode = 'bank';
+    let lookupVersion = 0;
+    const directoryReady = document.body.dataset.directory === 'ready';
+
+    if (directoryReady) byId('form-title').textContent = 'Periksa akun';
 
     function clearResult() {
+      lookupVersion += 1;
       result.hidden = true;
       message.textContent = '';
       account.removeAttribute('aria-invalid');
@@ -331,9 +336,18 @@
       account.focus();
     });
 
-    form.addEventListener('submit', (event) => {
+    function showMainResult(title, name, providerName, lastFour) {
+      byId('result-title').textContent = title;
+      byId('owner').textContent = name;
+      byId('account-summary').textContent = providerName + ' · •••• ' + lastFour;
+      message.textContent = '';
+      result.hidden = false;
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearResult();
+      const version = lookupVersion;
       let number = account.value.trim().replace(/[\s-]/g, '');
       if (mode === 'wallet') number = number.replace(/^\+?62/, '0');
       if (!/^\d{5,20}$/.test(number)) {
@@ -343,13 +357,34 @@
         return;
       }
       const example = currentExample();
-      if (number !== example.number) {
+      if (number === example.number) {
+        showMainResult('Nama ditemukan · Simulasi', example.name, example.provider, number.slice(-4));
+        return;
+      }
+
+      if (!directoryReady || (mode === 'wallet' && example.provider !== 'DANA')) {
         message.textContent = 'Nomor ini tidak ada di data demo. Gunakan nomor contoh untuk ' + example.provider + '.';
         return;
       }
-      byId('owner').textContent = example.name;
-      byId('account-summary').textContent = example.provider + ' · •••• ' + number.slice(-4);
-      result.hidden = false;
+
+      message.textContent = 'Mencari di daftar privat…';
+      try {
+        const response = await fetch('/api/recipients/lookup', {
+          method: 'POST',
+          redirect: 'error',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: example.provider.toLowerCase(), number })
+        });
+        const data = await response.json();
+        if (version !== lookupVersion) return;
+        if (response.ok) {
+          showMainResult('Ditemukan di daftar privat', data.name, example.provider, data.lastFour);
+        } else {
+          message.textContent = data.message || 'Pencarian tidak berhasil. Coba lagi nanti.';
+        }
+      } catch {
+        if (version === lookupVersion) message.textContent = 'Daftar privat tidak bisa dihubungi. Coba lagi nanti.';
+      }
     });
 
     selectMode('bank');
