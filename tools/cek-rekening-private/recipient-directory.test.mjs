@@ -51,9 +51,10 @@ test('stores masked bank numbers, preserves leading zeroes and updates an existi
   assert.equal((await request('/api/recipients', { method: 'POST', body: { ...entry, name: 'Nama Baru' } })).status, 200);
   const response = await request('/api/recipients/lookup', { method: 'POST', body: entry });
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await response.json(), { status: 'listed', provider: 'bca', lastFour: '9001', name: 'Nama Baru' });
-  const listed = await (await request('/api/recipients')).json();
-  assert.equal(listed.recipients.length, 1);
+  const { id, ...match } = await response.json();
+  assert.match(id, /^[a-f0-9-]{36}$/);
+  assert.deepEqual(match, { status: 'listed', provider: 'bca', lastFour: '9001', name: 'Nama Baru' });
+  assert.deepEqual(await (await request('/api/recipients')).json(), { apiKeyActive: false });
   assert.ok(!JSON.stringify(sqlite.prepare('SELECT * FROM private_recipients').all()).includes(entry.number));
   const notListed = await request('/api/recipients/lookup', { method: 'POST', body: { ...entry, provider: 'bri' } });
   assert.equal((await notListed.json()).status, 'not_listed');
@@ -66,8 +67,9 @@ test('normalizes a DANA number and keeps each account directory private', async 
   const body = { provider: 'dana', number: '+62 812 0000 4321' };
   assert.equal((await request('/api/recipients/lookup', { method: 'POST', body })).status, 200);
   assert.equal((await request('/api/recipients/lookup', { method: 'POST', body, user: 'other' })).status, 404);
-  const items = await (await request('/api/recipients')).json();
-  const itemPath = '/api/recipients/' + items.recipients[0].id;
+  assert.deepEqual(await (await request('/api/recipients', { user: 'other' })).json(), { apiKeyActive: false });
+  const { id } = await (await request('/api/recipients/lookup', { method: 'POST', body })).json();
+  const itemPath = '/api/recipients/' + id;
   assert.equal((await request(itemPath, { method: 'DELETE', user: 'other' })).status, 404);
   assert.equal((await request(itemPath, { method: 'DELETE' })).status, 200);
   assert.equal((await request('/api/recipients/lookup', { method: 'POST', body })).status, 404);
@@ -82,7 +84,10 @@ test('allows a read-only service key and rejects the key after rotation or revoc
   const first = await issue();
   assert.match(first, /^sidaps_[a-f0-9]{64}$/);
   assert.notEqual(sqlite.prepare('SELECT key_hash FROM private_recipient_api_keys').get().key_hash, first);
-  assert.equal((await request('/api/recipients/lookup', service(first))).status, 200);
+  const match = await request('/api/recipients/lookup', service(first));
+  assert.equal(match.status, 200);
+  assert.equal('id' in await match.json(), false);
+  assert.deepEqual(await (await request('/api/recipients')).json(), { apiKeyActive: true });
   assert.equal((await request('/api/recipients', service(first))).status, 401);
   const second = await issue();
   assert.equal((await request('/api/recipients/lookup', service(first))).status, 401);

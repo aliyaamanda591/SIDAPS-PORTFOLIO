@@ -67,19 +67,17 @@ async function directoryRequest(request, url, viewer, env) {
       const number = directoryNumber(provider, data?.number);
       if (!number) return reply(400, 'invalid_input', 'Periksa bank atau e-wallet dan format nomor.');
       const digest = await directoryFingerprint(secret, owner, provider, number);
-      const entry = await db.prepare('SELECT display_name AS name, provider, last_four AS lastFour FROM private_recipients WHERE owner_id = ? AND provider = ? AND fingerprint = ?').bind(owner, provider, digest).first();
+      const entry = await db.prepare('SELECT id, display_name AS name, provider, last_four AS lastFour FROM private_recipients WHERE owner_id = ? AND provider = ? AND fingerprint = ?').bind(owner, provider, digest).first();
       if (!entry) return reply(404, 'not_listed', 'Nomor belum ada di daftar penerima.');
-      return Response.json({ status: 'listed', ...entry }, { headers });
+      const { id, ...match } = entry;
+      return Response.json({ status: 'listed', ...match, ...(viewer ? { id } : {}) }, { headers });
     }
 
     if (!viewer) return reply(401, 'access_required', 'Masuk ke situs privat untuk mengelola daftar.');
 
     if (path === '/api/recipients' && request.method === 'GET') {
-      const [list, savedKey] = await Promise.all([
-        db.prepare('SELECT id, display_name AS name, provider, last_four AS lastFour FROM private_recipients WHERE owner_id = ? ORDER BY updated_at DESC, display_name, id').bind(viewer).all(),
-        db.prepare('SELECT 1 AS active FROM private_recipient_api_keys WHERE owner_id = ?').bind(viewer).first(),
-      ]);
-      return Response.json({ recipients: list.results, apiKeyActive: Boolean(savedKey) }, { headers });
+      const savedKey = await db.prepare('SELECT 1 AS active FROM private_recipient_api_keys WHERE owner_id = ?').bind(viewer).first();
+      return Response.json({ apiKeyActive: Boolean(savedKey) }, { headers });
     }
 
     if (path === '/api/recipients' && request.method === 'POST') {

@@ -78,9 +78,6 @@
     .directory-grid > * { min-width: 0; }
     .directory-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
     .directory-actions button { width: auto; margin: 0; padding-inline: .9rem; }
-    .directory-list { list-style: none; padding: 0; margin: .55rem 0 0; }
-    .directory-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-    .directory-list .fill { margin: 0; }
     .directory-api { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .9rem; }
     .directory-api summary { cursor: pointer; font-weight: 750; }
     .directory-api .help { margin-top: .55rem; }
@@ -158,6 +155,7 @@
             <span class="result-title">Terdaftar di daftar penerima</span>
             <strong class="owner" id="directory-owner"></strong>
             <p id="directory-account"></p>
+            <button class="fill" type="button" id="directory-remove">Hapus penerima ini</button>
           </div>
         </form>
         <div>
@@ -171,11 +169,7 @@
               <p class="message" id="directory-import-status" role="status"></p>
             </form>
           </details>
-          <details class="directory-api">
-            <summary>Penerima tersimpan (privat)</summary>
-            <p class="help" id="directory-list-status" role="status"></p>
-            <ul class="directory-list" id="directory-list"></ul>
-          </details>
+
           <details class="directory-api">
             <summary>Akses API dari website lain</summary>
             <p class="help">Kunci ini hanya untuk pencarian. Simpan di server website tujuan bersama akses privat Sites.</p>
@@ -407,8 +401,8 @@
       const name = byId('directory-name');
       const feedback = byId('directory-message');
       const found = byId('directory-result');
-      const list = byId('directory-list');
-      const listStatus = byId('directory-list-status');
+      const remove = byId('directory-remove');
+      let foundId = null;
       const keyButton = byId('directory-key-button');
       const revokeButton = byId('directory-key-revoke');
       const keyBox = byId('directory-key-box');
@@ -434,6 +428,7 @@
       }
 
       function clearLookup() {
+        foundId = null;
         found.hidden = true;
         feedback.textContent = '';
       }
@@ -448,47 +443,28 @@
         return names[entry.provider] + ' · •••• ' + entry.lastFour;
       }
 
-      async function refreshList() {
-        listStatus.textContent = 'Memuat daftar…';
+      async function loadKeyState() {
         try {
           const data = await call('');
           setKeyState(data.apiKeyActive);
-          const items = data.recipients.map((entry) => {
-            const row = document.createElement('li');
-            const text = document.createElement('div');
-            const title = document.createElement('strong');
-            title.textContent = entry.name;
-            const info = document.createElement('div');
-            info.className = 'help';
-            info.textContent = label(entry);
-            text.append(title, info);
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'fill';
-            remove.textContent = 'Hapus';
-            remove.setAttribute('aria-label', 'Hapus ' + entry.name);
-            remove.addEventListener('click', async () => {
-              if (!confirm('Hapus penerima ini dari daftar?')) return;
-              remove.disabled = true;
-              try {
-                await call('/' + entry.id, 'DELETE');
-                clearLookup();
-                await refreshList();
-              } catch (error) {
-                listStatus.textContent = errorText(error);
-              } finally {
-                remove.disabled = false;
-              }
-            });
-            row.append(text, remove);
-            return row;
-          });
-          list.replaceChildren(...items);
-          listStatus.textContent = items.length ? '' : 'Belum ada penerima tersimpan.';
         } catch (error) {
-          listStatus.textContent = errorText(error);
+          keyStatus.textContent = errorText(error);
         }
       }
+
+      remove.addEventListener('click', async () => {
+        if (!foundId || !confirm('Hapus penerima ini dari daftar privat?')) return;
+        remove.disabled = true;
+        try {
+          const result = await call('/' + foundId, 'DELETE');
+          clearLookup();
+          feedback.textContent = result.message;
+        } catch (error) {
+          feedback.textContent = errorText(error);
+        } finally {
+          remove.disabled = false;
+        }
+      });
 
       const importForm = byId('directory-import-form');
       importForm.addEventListener('submit', async (event) => {
@@ -506,7 +482,6 @@
           const result = await call('/import', 'POST', { text: await file.text() });
           status.textContent = result.added + ' penerima ditambahkan. ' + result.skipped + ' penerima sudah tersimpan.';
           importForm.reset();
-          await refreshList();
         } catch (error) {
           status.textContent = errorText(error);
         } finally {
@@ -535,10 +510,10 @@
             number.value = '';
             name.value = '';
             feedback.textContent = result.message;
-            await refreshList();
           } else {
             byId('directory-owner').textContent = result.name;
             byId('directory-account').textContent = label(result);
+            foundId = result.id;
             found.hidden = false;
             feedback.textContent = '';
           }
@@ -580,7 +555,7 @@
       });
       byId('directory-link').hidden = false;
       byId('directory').hidden = false;
-      refreshList();
+      loadKeyState();
     }
 
     function enableLiveCheck() {
