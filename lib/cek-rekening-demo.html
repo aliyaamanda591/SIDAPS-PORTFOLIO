@@ -161,9 +161,21 @@
           </div>
         </form>
         <div>
-          <h3 class="label">Penerima tersimpan</h3>
-          <p class="help" id="directory-list-status" role="status"></p>
-          <ul class="directory-list" id="directory-list"></ul>
+          <details class="directory-api">
+            <summary>Impor daftar DANA</summary>
+            <form id="directory-import-form">
+              <label class="label" for="directory-import-file">File teks penerima DANA</label>
+              <input class="control" id="directory-import-file" type="file" accept=".txt,text/plain" required>
+              <p class="help">Satu baris berisi nomor HP, spasi, dan nama penerima. Maksimal 500 baris. Penerima yang sudah ada dilewati.</p>
+              <button class="fill" type="submit">Impor penerima DANA</button>
+              <p class="message" id="directory-import-status" role="status"></p>
+            </form>
+          </details>
+          <details class="directory-api">
+            <summary>Penerima tersimpan (privat)</summary>
+            <p class="help" id="directory-list-status" role="status"></p>
+            <ul class="directory-list" id="directory-list"></ul>
+          </details>
           <details class="directory-api">
             <summary>Akses API dari website lain</summary>
             <p class="help">Kunci ini hanya untuk pencarian. Simpan di server website tujuan bersama akses privat Sites.</p>
@@ -442,6 +454,30 @@
           listStatus.textContent = errorText(error);
         }
       }
+
+      const importForm = byId('directory-import-form');
+      importForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const file = byId('directory-import-file').files[0];
+        const status = byId('directory-import-status');
+        if (!file || file.size > 64000) {
+          status.textContent = 'Pilih file teks maksimal 64 KB.';
+          return;
+        }
+        const button = event.submitter;
+        button.disabled = true;
+        status.textContent = 'Mengimpor penerima DANA…';
+        try {
+          const result = await call('/import', 'POST', { text: await file.text() });
+          status.textContent = result.added + ' penerima ditambahkan. ' + result.skipped + ' penerima sudah tersimpan.';
+          importForm.reset();
+          await refreshList();
+        } catch (error) {
+          status.textContent = errorText(error);
+        } finally {
+          button.disabled = false;
+        }
+      });
 
       provider.addEventListener('change', () => {
         byId('directory-number-label').textContent = provider.value === 'dana' ? 'Nomor HP DANA' : 'Nomor rekening';

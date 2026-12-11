@@ -99,6 +99,45 @@ async function directoryRequest(request, url, viewer, env) {
       return reply(200, 'saved', 'Penerima tersimpan.');
     }
 
+    if (path === '/api/recipients/import' && request.method === 'POST') {
+      const data = await jsonBody(request);
+      if (typeof data?.text !== 'string' || data.text.length > 64000) {
+        return reply(400, 'invalid_input', 'Pilih daftar DANA dalam file teks maksimal 64 KB.');
+      }
+      const lines = data.text.trim().split(/\r?\n/);
+      if (lines.length > 500) return reply(400, 'invalid_input', 'Maksimal 500 penerima per impor.');
+      const recipients = new Map();
+      for (const [index, line] of lines.entries()) {
+        if (!line.trim()) continue;
+        const match = /^\s*(\+?\d+)[ \t]+(.+?)\s*$/.exec(line);
+        const number = directoryNumber('dana', match?.[1]);
+        const name = match?.[2];
+        if (!number || !name || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) {
+          return reply(400, 'invalid_input', 'Format nomor atau nama tidak sesuai di baris ' + (index + 1) + '.');
+        }
+        if (recipients.has(number) && recipients.get(number) !== name) {
+          return reply(400, 'invalid_input', 'Ada nama berbeda untuk nomor yang sama di baris ' + (index + 1) + '.');
+        }
+        recipients.set(number, name);
+      }
+      if (!recipients.size) return reply(400, 'invalid_input', 'Daftar DANA masih kosong.');
+
+      const rows = await Promise.all(Array.from(recipients, async ([number, name]) => [
+        crypto.randomUUID(),
+        await directoryFingerprint(secret, viewer, 'dana', number),
+        number.slice(-4),
+        name
+      ]));
+      const result = await db.prepare(
+        'INSERT INTO private_recipients (id, owner_id, provider, fingerprint, last_four, display_name) ' +
+        "SELECT json_extract(value, '$[0]'), ?, 'dana', json_extract(value, '$[1]'), " +
+        "json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE 1 " +
+        'ON CONFLICT (owner_id, provider, fingerprint) DO NOTHING'
+      ).bind(viewer, JSON.stringify(rows)).run();
+      const added = result.meta.changes;
+      return Response.json({ added, skipped: rows.length - added }, { headers });
+    }
+
     if (path === '/api/recipients/key' && request.method === 'POST') {
       const key = 'sidaps_' + toHex(crypto.getRandomValues(new Uint8Array(32)));
       await db.prepare('INSERT INTO private_recipient_api_keys (owner_id, key_hash) VALUES (?, ?) ON CONFLICT (owner_id) DO UPDATE SET key_hash = excluded.key_hash').bind(viewer, await keyHash(key)).run();
