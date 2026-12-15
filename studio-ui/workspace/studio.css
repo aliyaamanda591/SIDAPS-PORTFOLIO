@@ -203,7 +203,6 @@ body.studio-home {
 
 @media (hover: hover) {
   .studio-switch a:not([aria-current="page"]):hover, .workspace-secondary:hover { background: #332945; color: var(--studio-ink); }
-  .workspace-primary:hover:not(:disabled) { background: #eee5ff; }
   .workspace-engine:hover { background: #242137; border-color: #8e7eb8; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -277,4 +276,72 @@ body.studio-home {
   .studio-music #root nav[aria-label="Navigasi seluler"] button { margin: 4px 2px; border-radius: 8px; }
   .studio-music #root nav[aria-label="Navigasi seluler"] button[aria-current="page"] { background: #312745; color: var(--studio-accent); }
   .studio-music #root main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+
+/* Shared interaction states for the Studio chrome and editor actions. */
+:is(.workspace-primary, .workspace-secondary, .studio-switch a),
+.studio-editor #root :is(button, a[download], label[for^="v3-audio-upload"], label[for^="v3-lyrics-upload"]) {
+  --studio-raise: 0px;
+  --studio-press: 1;
+  translate: 0 var(--studio-raise);
+  scale: var(--studio-press);
+  touch-action: manipulation;
+}
+.workspace-primary:not(:disabled),
+.studio-editor #root :is([data-testid="v3-create-video-btn"], [data-testid="v3-download-mp4-btn"], [data-testid="download-start-btn"], [data-testid="shorts-browser-render"]):enabled {
+  border: 1px solid #e0ccff;
+  background: linear-gradient(145deg, #efe3ff 3%, #c9a9fc 62%, #b38ef6);
+  color: #211237;
+  box-shadow: inset 0 1px #ffffff87, 0 2px 0 #8d69cb, 0 6px 15px #0e071b55;
+}
+.studio-chrome .studio-switch a[aria-current="page"] {
+  background: linear-gradient(145deg, #eadbff, #c4a7f5);
+  box-shadow: inset 0 1px #ffffff70, 0 2px 3px #09061050;
+}
+.workspace-secondary,
+.studio-music #root :is(label[for^="v3-audio-upload"], label[for^="v3-lyrics-upload"]) {
+  border-color: #64537e;
+  background: linear-gradient(160deg, #302743, #211b30);
+  color: #f2e9ff;
+  box-shadow: inset 0 1px #eddbff21;
+}
+.studio-editor #root :is([data-testid="save-mp4-direct-btn"], [data-testid="shorts-browser-download"]):not(:disabled) {
+  border: 1px solid #a9ead0;
+  background: linear-gradient(145deg, #d7ffeb, #91dfbd);
+  color: #15382b;
+  box-shadow: inset 0 1px #ffffff87, 0 2px 0 #5caa8c, 0 6px 15px #0e071b55;
+}
+.studio-editor #root :is([data-testid="v3-create-video-btn"], [data-testid="shorts-browser-render"]):disabled {
+  border: 1px solid #504562;
+  color: #c6bbd5;
+  background: #332b42;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.workspace-primary, .workspace-secondary, .studio-switch a),
+  .studio-editor #root :is(button, a[download], label[for^="v3-audio-upload"], label[for^="v3-lyrics-upload"]) {
+    transition: translate 170ms cubic-bezier(.2,.8,.2,1), scale 170ms cubic-bezier(.2,.8,.2,1),
+      box-shadow 170ms ease, border-color 170ms ease, color 170ms ease, background-color 170ms ease;
+  }
+  .workspace-primary > span { display: inline-block; transition: translate 170ms cubic-bezier(.2,.8,.2,1); }
+  @media (hover: hover) {
+    :is(.workspace-primary, .workspace-secondary, .studio-switch a):not(:disabled):hover,
+    .studio-editor #root :is([data-testid="v3-create-video-btn"], [data-testid="v3-download-mp4-btn"], [data-testid="download-start-btn"],
+      [data-testid="shorts-browser-render"], [data-testid="shorts-browser-download"], [data-testid="save-mp4-direct-btn"],
+      label[for^="v3-audio-upload"], label[for^="v3-lyrics-upload"]):not(:disabled):hover {
+      --studio-raise: -2px;
+      box-shadow: inset 0 1px #ffffff60, 0 6px 16px #b890ef40;
+    }
+    .workspace-primary:hover > span { translate: 2px -2px; }
+  }
+  :is(.workspace-primary, .workspace-secondary, .studio-switch a):not(:disabled):active,
+  .studio-editor #root :is(button, a[download], label[for^="v3-audio-upload"], label[for^="v3-lyrics-upload"]):not(:disabled):active {
+    --studio-raise: 1px;
+    --studio-press: .975;
+    transition-duration: 75ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-editor #root :is([data-testid="v3-create-video-btn"], [data-testid="shorts-browser-render"]) svg { animation: none; }
 }
