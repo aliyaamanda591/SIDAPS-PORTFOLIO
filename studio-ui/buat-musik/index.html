@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101019">
+  <title>Buat Musik · SIDAPS Studio</title>
+  <link rel="stylesheet" href="/workspace/studio.css">
+  <link rel="stylesheet" href="/workspace/music-maker.css">
+  <script src="/workspace/music-maker.js" defer></script>
+</head>
+<body class="studio-home maker-page">
+  <a class="studio-skip" href="#studio-content">Lewati ke konten</a>
+  <header class="studio-chrome">
+    <div class="studio-nav-inner">
+      <a class="studio-brand" href="/"><span class="studio-mark" aria-hidden="true">S</span><span>SIDAPS<span class="studio-brand-tail"> Studio</span></span></a>
+      <nav class="studio-switch" aria-label="Navigasi Studio">
+        <a href="/buat-musik/" aria-current="page">Buat Musik</a>
+        <a href="/music/">Music Video</a>
+        <a href="/shorts/">Shorts</a>
+      </nav>
+    </div>
+  </header>
+  <main class="maker-shell" id="studio-content" tabindex="-1">
+    <header class="maker-header">
+      <h1>Buat musik dari lirik.</h1>
+      <p>Tulis lirik dan arah vokal, lalu dengarkan dua versi dari satu ide.</p>
+      <a class="workspace-secondary" href="#audisi">Bandingkan suara F01 dan M01 <span aria-hidden="true">↓</span></a>
+    </header>
+    <div class="maker-columns">
+      <section class="maker-panel">
+        <h2>Komposisi baru</h2>
+        <p id="maker-availability" class="maker-notice" role="status">Memeriksa mesin musik…</p>
+        <form id="maker-form">
+          <fieldset id="maker-fields" disabled>
+            <label for="maker-title">Judul <span>(opsional)</span></label>
+            <input id="maker-title" name="title" maxlength="90" placeholder="Masih Ada Rasa">
+            <label for="maker-lyrics">Lirik</label>
+            <textarea id="maker-lyrics" name="lyrics" maxlength="1200" rows="7" required placeholder="[Verse]&#10;Tulis lirik di sini&#10;&#10;[Chorus]&#10;Tulis bagian chorus"></textarea>
+            <label for="maker-direction">Deskripsi vokal dan musik</label>
+            <textarea id="maker-direction" name="description" maxlength="500" rows="3" required placeholder="Pop balada Indonesia, vokal hangat, piano lembut, chorus yang emosional."></textarea>
+            <label for="maker-voice">Suara</label>
+            <select id="maker-voice" name="voice">
+              <option value="F01">F01 · Perempuan</option>
+              <option value="M01">M01 · Laki-laki</option>
+              <option value="both">Bandingkan F01 dan M01</option>
+            </select>
+            <button class="workspace-primary" type="submit">Buat 2 versi musik</button>
+          </fieldset>
+        </form>
+      </section>
+      <div class="maker-library">
+        <section id="audisi" class="maker-panel" aria-labelledby="audition-title">
+          <h2 id="audition-title">Audisi suara</h2>
+          <p>Dengarkan kedua karakter vokal sebelum memilih.</p>
+          <article class="maker-track">
+            <div class="maker-track-id" aria-hidden="true">F</div>
+            <div class="maker-track-content">
+              <h3>F01 <span>· Perempuan</span></h3>
+              <p class="maker-track-title">Masih Ada Rasa · Versi 2</p>
+              <audio aria-label="Putar audisi F01" preload="none" controls src="/assets/audisi/f01-v2.mp3"></audio>
+            </div>
+            <a class="workspace-secondary" href="/assets/audisi/f01-v2.mp3" download="SIDAPS-F01-Audisi-Pop-V2.mp3" aria-label="Unduh MP3 audisi F01">Unduh</a>
+          </article>
+          <article class="maker-track">
+            <div class="maker-track-id maker-track-id-m" aria-hidden="true">M</div>
+            <div class="maker-track-content">
+              <h3>M01 <span>· Laki-laki</span></h3>
+              <p class="maker-track-title">Masih Tentang Kamu · Cuplikan asli</p>
+              <audio aria-label="Putar cuplikan asli M01" preload="none" controls src="/assets/audisi/m01-masih-tentang-kamu.mp3"></audio>
+            </div>
+            <a class="workspace-secondary" href="/assets/audisi/m01-masih-tentang-kamu.mp3" download="SIDAPS-M01-Masih-Tentang-Kamu-Audisi.mp3" aria-label="Unduh MP3 cuplikan asli M01">Unduh</a>
+          </article>
+        </section>
+        <section class="maker-panel" id="maker-output" aria-labelledby="maker-output-title" hidden>
+          <h2 id="maker-output-title">Hasil musik</h2>
+          <p id="maker-progress" role="status"></p>
+          <div id="maker-results"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
