@@ -80,3 +80,31 @@
   .maker-track { grid-template-columns: minmax(0, 1fr); }
   .maker-track a { grid-column: 1; grid-row: auto; justify-self: start; }
 }
+
+.maker-page [hidden] { display: none !important; }
+.maker-subfields { display: grid; gap: 8px; min-width: 0; }
+.maker-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.maker-modes label, .maker-review {
+  display: flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 5px 8px; border: 1px solid var(--studio-line); border-radius: 9px;
+  font-size: .85rem; font-weight: 650; cursor: pointer;
+}
+.maker-modes label:has(:checked) { border-color: #a98ad3; background: #322747; }
+.maker-panel :is(.maker-modes, .maker-review) input { width: auto; min-height: auto; accent-color: #c9a9fc; }
+.maker-hint { margin: 4px 0; font-size: .9rem; color: var(--studio-copy); }
+.maker-waveform { display: block; width: 100%; height: 42px; margin-block: 7px; background: #191624; border-radius: 6px; }
+.maker-downloads { display: flex; flex-wrap: wrap; gap: 9px; }
+.maker-downloads a { display: inline-flex; align-items: center; color: var(--studio-accent); }
+#maker-results .maker-track { grid-template-columns: 37px minmax(0, 1fr); }
+#maker-results .maker-track a { grid-column: auto; grid-row: auto; }
+#maker-project-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#maker-project-list button { width: 100%; justify-content: start; text-align: left; overflow-wrap: anywhere; }
+#maker-progress-bar { width: 100%; accent-color: #c9a9fc; }
+.maker-panel .workspace-secondary:disabled { opacity: .55; cursor: default; }
+@media (max-width: 890px) { #maker-results .maker-track { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 430px) {
+  .maker-modes label { padding-inline: 4px; font-size: .75rem; gap: 3px; }
+  .maker-modes input { margin: 0; }
+}
+
+.maker-panel button[aria-pressed="true"] { background: #45345f; border-color: #b294e4; }

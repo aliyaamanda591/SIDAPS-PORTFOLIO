@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101019">
+  <meta name="theme-color" content="#101013">
   <title>Buat Musik · SIDAPS Studio</title>
   <link rel="stylesheet" href="/workspace/studio.css">
-  <link rel="stylesheet" href="/workspace/music-maker.css">
-  <script src="/workspace/music-maker.js" defer></script>
+  <link rel="stylesheet" href="/workspace/music-maker.css?v=2">
+  <script src="/workspace/music-maker.js?v=2" defer></script>
 </head>
 <body class="studio-home maker-page">
   <a class="studio-skip" href="#studio-content">Lewati ke konten</a>
@@ -23,8 +23,8 @@
   </header>
   <main class="maker-shell" id="studio-content" tabindex="-1">
     <header class="maker-header">
-      <h1>Buat musik dari lirik.</h1>
-      <p>Tulis lirik dan arah vokal, lalu dengarkan dua versi dari satu ide.</p>
+      <h1>Buat musik.</h1>
+      <p>Rancang komposisi, bandingkan hasil render, lalu pilih versi untuk diproduksi menjadi video.</p>
       <a class="workspace-secondary" href="#audisi">Bandingkan suara F01 dan M01 <span aria-hidden="true">↓</span></a>
     </header>
     <div class="maker-columns">
@@ -33,23 +33,82 @@
         <p id="maker-availability" class="maker-notice" role="status">Memeriksa mesin musik…</p>
         <form id="maker-form">
           <fieldset id="maker-fields" disabled>
+            <div class="maker-modes" role="group" aria-label="Alur produksi">
+              <label><input type="radio" name="workflow" value="quick"> Cepat</label>
+              <label><input type="radio" name="workflow" value="custom" checked> Custom</label>
+              <label><input type="radio" name="workflow" value="professional"> Profesional</label>
+            </div>
+            <p id="maker-mode-note" class="maker-hint">Pilih genre dan masukkan lirik asli.</p>
             <label for="maker-title">Judul <span>(opsional)</span></label>
             <input id="maker-title" name="title" maxlength="90" placeholder="Masih Ada Rasa">
-            <label for="maker-lyrics">Lirik</label>
-            <textarea id="maker-lyrics" name="lyrics" maxlength="1200" rows="7" required placeholder="[Verse]&#10;Tulis lirik di sini&#10;&#10;[Chorus]&#10;Tulis bagian chorus"></textarea>
-            <label for="maker-direction">Deskripsi vokal dan musik</label>
-            <textarea id="maker-direction" name="description" maxlength="500" rows="3" required placeholder="Pop balada Indonesia, vokal hangat, piano lembut, chorus yang emosional."></textarea>
+            <div id="maker-lyric-fields" class="maker-subfields">
+              <label for="maker-lyrics">Lirik asli</label>
+            <textarea id="maker-lyrics" name="lyrics" maxlength="4096" rows="7" required placeholder="[Verse]&#10;Tulis lirik di sini&#10;&#10;[Chorus]&#10;Tulis bagian chorus"></textarea>
+            </div>
+            <label for="maker-direction">Gaya musik dan vokal</label>
+            <textarea id="maker-direction" name="description" maxlength="200" rows="3" required placeholder="Pop balada Indonesia, vokal hangat, piano lembut, chorus yang emosional."></textarea>
+            <div id="maker-guidance" class="maker-subfields">
+              <label for="maker-genre">Genre</label>
+              <select id="maker-genre" name="genre"><option value="Custom Genre">Custom Genre</option></select>
+              <label for="maker-language">Bahasa lirik</label>
+              <select id="maker-language" name="language">
+                <option value="id">Indonesia</option><option value="min">Minang · eksperimental</option>
+                <option value="ms">Melayu</option><option value="en">Inggris</option>
+              </select>
+            </div>
             <label for="maker-voice">Suara</label>
             <select id="maker-voice" name="voice">
-              <option value="F01">F01 · Perempuan</option>
-              <option value="M01">M01 · Laki-laki</option>
-              <option value="both">Bandingkan F01 dan M01</option>
+              <option value="F01">Perempuan · Kandidat F01</option>
+              <option value="M01">Laki-laki · Kandidat M01</option>
+              <option value="both">Bandingkan dua versi solo</option>
+              <option value="instrumental">Instrumental</option>
             </select>
-            <button class="workspace-primary" type="submit">Buat 2 versi musik</button>
+            <label for="maker-mode">Mode</label>
+            <select id="maker-mode" name="mode">
+              <option value="full">Lagu lengkap · 4 menit</option>
+              <option value="audition">Audisi · 50 detik</option>
+              <option value="custom" selected>Durasi kustom</option>
+            </select>
+            <div id="maker-custom" hidden>
+              <label for="maker-duration">Durasi dalam detik (30–300)</label>
+              <input id="maker-duration" name="duration" type="number" min="30" max="300" value="90" disabled>
+            </div>
+            <div id="maker-professional" class="maker-subfields" hidden>
+              <label for="maker-bpm">BPM target</label>
+              <input id="maker-bpm" name="bpm" type="number" min="40" max="220" placeholder="Otomatis">
+              <label for="maker-key">Tangga nada target</label>
+              <select id="maker-key" name="key"><option value="">Otomatis</option></select>
+              <label for="maker-meter">Ketukan target</label>
+              <select id="maker-meter" name="meter">
+                <option value="">Otomatis</option><option value="2">2/4</option>
+                <option value="3">3/4</option><option value="4">4/4</option><option value="6">6/8</option>
+              </select>
+              <label for="maker-profile">Cara produksi</label>
+            <select id="maker-profile" name="profile">
+              <option value="planned">Dengan perencana musik 5 Hz</option>
+              <option value="direct" selected>Render langsung · Turbo</option>
+              </select>
+            </div>
+            <label for="maker-versions">Jumlah versi</label>
+            <select id="maker-versions" name="versions">
+              <option value="1" selected>1 versi</option>
+              <option value="2">2 versi</option>
+            </select>
+            <button class="workspace-primary" type="submit">Buat Musik</button>
+            <button id="maker-reset-revision" class="workspace-secondary" type="button" hidden>Mulai proyek baru</button>
           </fieldset>
         </form>
       </section>
       <div class="maker-library">
+        <section class="maker-panel" id="maker-projects" aria-labelledby="maker-projects-title" hidden>
+          <h2 id="maker-projects-title">Perpustakaan proyek</h2>
+          <p id="maker-project-status" role="status"></p>
+          <ul id="maker-project-list"></ul>
+        </section>
+        <section class="maker-panel" id="maker-benchmark" aria-labelledby="maker-benchmark-title" hidden>
+          <h2 id="maker-benchmark-title">Tak Lagi Kutunggu · Uji V8.1</h2>
+          <div id="maker-benchmark-tracks"></div>
+        </section>
         <section id="audisi" class="maker-panel" aria-labelledby="audition-title">
           <h2 id="audition-title">Audisi suara</h2>
           <p>Dengarkan kedua karakter vokal sebelum memilih.</p>
@@ -75,6 +134,7 @@
         <section class="maker-panel" id="maker-output" aria-labelledby="maker-output-title" hidden>
           <h2 id="maker-output-title">Hasil musik</h2>
           <p id="maker-progress" role="status"></p>
+          <progress id="maker-progress-bar" aria-label="Produksi musik" hidden></progress>
           <div id="maker-results"></div>
         </section>
       </div>
