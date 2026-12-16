@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131e">
+  <meta name="description" content="Ruang kendali SIDAPS untuk mendemonstrasikan produksi musik, video, dan Shorts.">
+  <title>SIDAPS AI Office</title>
+  <link rel="stylesheet" href="/ai-office/office.css">
+  <script type="module" src="/ai-office/office.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Lewati ke konten</a>
+  <header class="topbar">
+    <a class="brand" href="/ai-office/"><span class="brand-mark" aria-hidden="true">S</span><span>SIDAPS <strong>AI Office</strong></span></a>
+    <div class="top-actions">
+      <span class="mode"><i></i> Mode DEMO</span>
+      <a class="quiet" href="/">Studio <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <nav aria-label="Ruang kerja AI Office">
+        <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span> Dashboard</button>
+        <button type="button" data-view="office"><span aria-hidden="true">▦</span> Denah kantor</button>
+        <button type="button" data-view="projects"><span aria-hidden="true">▤</span> Proyek</button>
+        <button type="button" data-view="staff"><span aria-hidden="true">◉</span> Tim AI</button>
+        <button type="button" data-view="meeting"><span aria-hidden="true">◌</span> Komunikasi</button>
+        <button type="button" data-view="settings"><span aria-hidden="true">⚙</span> Pengaturan</button>
+      </nav>
+      <div class="sidebar-foot"><span class="owner-icon" aria-hidden="true">S</span><div>Ruang CEO<small>Pemilik SIDAPS</small></div></div>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <div id="notice" role="status" hidden></div>
+      <section data-page="overview" aria-labelledby="dashboard-title">
+        <div class="heading">
+          <div><p class="overline">SIDAPS STUDIO</p><h1 id="dashboard-title">Ruang kendali CEO</h1><p class="intro">Atur tugas dan tinjau keputusan untuk produksi musik, video, dan konten pendek.</p></div>
+          <div class="actions"><button type="button" class="quiet" data-action="demo">Jalankan Demo</button><button type="button" class="primary" data-action="new">Buat Proyek <span aria-hidden="true">+</span></button></div>
+        </div>
+        <div id="stats" class="stats"></div>
+        <div class="dashboard-grid">
+          <section class="panel floor-panel" aria-labelledby="floor-title">
+            <div class="panel-head"><div><h2 id="floor-title">Denah kantor</h2><p>Pilih ruang untuk membuka panel divisi.</p></div><button class="quiet" type="button" data-view="office">Lihat denah <span aria-hidden="true">↗</span></button></div>
+            <div id="floor-preview" class="floor floor-preview"></div>
+          </section>
+          <section class="panel command-panel" aria-labelledby="command-title">
+            <div class="panel-head"><div><h2 id="command-title">General Manager</h2><p>Nara · penyusun rencana DEMO</p></div><span class="signal" aria-hidden="true"></span></div>
+            <div class="command-thread" id="command-thread"></div>
+            <form id="command-form">
+              <label for="command">Instruksi CEO</label>
+              <textarea id="command" name="brief" maxlength="1200" rows="3" required placeholder="Buat lagu Pop Indonesia dengan M01, video musik dan tiga Shorts."></textarea>
+              <button class="primary" type="submit">Berikan Perintah <span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+        </div>
+        <div class="lower">
+          <section class="panel" aria-labelledby="current-title">
+            <div class="panel-head"><h2 id="current-title">Antrean &amp; persetujuan</h2><button type="button" class="quiet" data-view="projects">Buka proyek</button></div>
+            <div id="queue"></div>
+          </section>
+          <section class="panel" aria-labelledby="health-title">
+            <div class="panel-head"><h2 id="health-title">Status produksi</h2><button type="button" class="quiet" data-view="settings">Koneksi</button></div>
+            <div id="health"></div>
+          </section>
+        </div>
+        <div class="lower">
+          <section class="panel"><div class="panel-head"><h2>Aktivitas terbaru</h2></div><div id="recent"></div></section>
+          <section class="panel"><div class="panel-head"><h2>Laporan divisi</h2></div><div id="department-summary"></div></section>
+        </div>
+      </section>
+      <section data-page="office" aria-labelledby="office-title" hidden>
+        <div class="heading"><div><h1 id="office-title">Denah kantor</h1><p class="intro">Buka ruangan untuk melihat tim, antrean, dan aktivitas divisi.</p></div></div>
+        <div class="panel floor-panel"><div id="floor-full" class="floor"></div></div>
+      </section>
+      <section data-page="projects" aria-labelledby="project-title" hidden>
+        <div class="heading"><div><h1 id="project-title">Proyek produksi</h1><p class="intro">Rencana, dependensi, keputusan CEO, dan laporan.</p></div><button type="button" class="primary" data-action="new">Buat Proyek</button></div>
+        <div id="project-picker"></div><div id="project"></div><div id="kanban" class="kanban" aria-label="Papan Kanban"></div>
+      </section>
+      <section data-page="staff" aria-labelledby="staff-title" hidden>
+        <div class="heading"><div><h1 id="staff-title">Tim AI</h1><p class="intro">Status diambil dari tugas DEMO yang tersimpan. F01 dan M01 adalah karakter penyanyi, terpisah dari tim pengelola.</p></div></div>
+        <div id="team" class="team"></div>
+      </section>
+      <section data-page="meeting" aria-labelledby="meeting-title" hidden>
+        <div class="heading"><div><h1 id="meeting-title">Komunikasi kantor</h1><p class="intro">Instruksi, serah terima, keputusan, dan error untuk tiap proyek.</p></div></div>
+        <div class="panel"><div id="meeting-log"></div></div>
+      </section>
+      <section data-page="settings" aria-labelledby="settings-title" hidden>
+        <div class="heading"><div><h1 id="settings-title">Pengaturan</h1><p class="intro">Kelola preferensi tampilan dan periksa koneksi sistem produksi.</p></div></div>
+        <div class="lower">
+          <div class="panel">
+            <h2>Mode dan tampilan</h2>
+            <div id="mode-settings"></div>
+            <label class="check"><input id="reduce-motion" type="checkbox"> Kurangi gerakan antarmuka</label>
+            <p class="muted">Proyek DEMO disimpan di browser ini. Ekspor laporan untuk menyimpan salinan di luar browser.</p>
+          </div>
+          <div class="panel"><h2>Adapter Studio</h2><div id="connections"></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="quiet" data-action="close" aria-label="Tutup panel">✕</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>
