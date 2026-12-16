@@ -6,24 +6,26 @@
   <meta name="theme-color" content="#10131e">
   <meta name="description" content="Ruang kendali SIDAPS untuk mendemonstrasikan produksi musik, video, dan Shorts.">
   <title>SIDAPS AI Office</title>
-  <link rel="stylesheet" href="/ai-office/office.css">
-  <script type="module" src="/ai-office/office.mjs"></script>
+  <link rel="stylesheet" href="/ai-office/office.css?v=2">
+  <link rel="stylesheet" href="/ai-office/production/production.css?v=2">
+  <script type="module" src="/ai-office/office.mjs?v=2"></script>
+  <script type="module" src="/ai-office/production/production.mjs?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Lewati ke konten</a>
   <header class="topbar">
     <a class="brand" href="/ai-office/"><span class="brand-mark" aria-hidden="true">S</span><span>SIDAPS <strong>AI Office</strong></span></a>
     <div class="top-actions">
-      <span class="mode"><i></i> Mode DEMO</span>
+
       <a class="quiet" href="/">Studio <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <div class="shell">
     <aside class="sidebar">
       <nav aria-label="Ruang kerja AI Office">
-        <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span> Dashboard</button>
+        <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span> Produksi</button>
         <button type="button" data-view="office"><span aria-hidden="true">▦</span> Denah kantor</button>
-        <button type="button" data-view="projects"><span aria-hidden="true">▤</span> Proyek</button>
+        <button type="button" data-view="projects"><span aria-hidden="true">▤</span> Proyek Demo</button>
         <button type="button" data-view="staff"><span aria-hidden="true">◉</span> Tim AI</button>
         <button type="button" data-view="meeting"><span aria-hidden="true">◌</span> Komunikasi</button>
         <button type="button" data-view="settings"><span aria-hidden="true">⚙</span> Pengaturan</button>
@@ -34,32 +36,83 @@
       <div id="notice" role="status" hidden></div>
       <section data-page="overview" aria-labelledby="dashboard-title">
         <div class="heading">
-          <div><p class="overline">SIDAPS STUDIO</p><h1 id="dashboard-title">Ruang kendali CEO</h1><p class="intro">Atur tugas dan tinjau keputusan untuk produksi musik, video, dan konten pendek.</p></div>
-          <div class="actions"><a class="quiet" href="/ai-office/production/">Produksi dari File</a><button type="button" class="quiet" data-action="demo">Jalankan Demo</button><button type="button" class="primary" data-action="new">Buat Proyek <span aria-hidden="true">+</span></button></div>
+          <div><p class="overline">SIDAPS AI OFFICE</p><h1 id="dashboard-title">Ruang produksi</h1><p class="intro">Mulai dari file lagu. Penyiapan lirik, video, dan Shorts berjalan di Studio PC.</p></div>
         </div>
-        <div id="stats" class="stats"></div>
-        <div class="dashboard-grid">
-          <section class="panel floor-panel" aria-labelledby="floor-title">
-            <div class="panel-head"><div><h2 id="floor-title">Denah kantor</h2><p>Pilih ruang untuk membuka panel divisi.</p></div><button class="quiet" type="button" data-view="office">Lihat denah <span aria-hidden="true">↗</span></button></div>
-            <div id="floor-preview" class="floor floor-preview"></div>
-          </section>
-          <section class="panel command-panel" aria-labelledby="command-title">
-            <div class="panel-head"><div><h2 id="command-title">General Manager</h2><p>Nara · penyusun rencana DEMO</p></div><span class="signal" aria-hidden="true"></span></div>
-            <div class="command-thread" id="command-thread"></div>
-            <form id="command-form">
-              <label for="command">Instruksi CEO</label>
-              <textarea id="command" name="brief" maxlength="1200" rows="3" required placeholder="Buat lagu Pop Indonesia dengan M01, video musik dan tiga Shorts."></textarea>
-              <button class="primary" type="submit">Berikan Perintah <span aria-hidden="true">↗</span></button>
+        <section class="production-desk" id="produksi" aria-labelledby="production-title">
+          <div class="production-header">
+            <div><h2 id="production-title">Buat video dari lagu</h2><p>Satu video lirik dan tiga Shorts dari file audio kamu.</p></div>
+            <span id="production-mode" class="mode" hidden><i></i> Studio PC</span>
+          </div>
+          <div class="production-steps" aria-label="Tahapan produksi">
+            <span id="step-select" aria-current="step"><b>1</b> Pilih lagu</span>
+            <span id="step-render"><b>2</b> Buat video</span>
+            <span id="step-review"><b>3</b> Tinjau dan unduh</span>
+          </div>
+          <div id="production-connection" class="production-connection" role="status">Memeriksa Studio PC…</div>
+          <div id="production-local" class="production-layout" hidden>
+            <form id="production-form">
+              <label class="audio-picker" id="audio-drop" for="audio-file">
+                <span class="audio-icon" aria-hidden="true">♫</span>
+                <span><strong>Pilih file lagu</strong><small id="audio-name">MP3, WAV, M4A, FLAC, OGG, atau AAC</small></span>
+                <span class="audio-arrow" aria-hidden="true">↗</span>
+              </label>
+              <input id="audio-file" name="audio" type="file" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,audio/*" required aria-describedby="audio-name">
+              <label class="video-title" for="production-title-input">Judul video <span>opsional</span>
+                <input id="production-title-input" name="title" maxlength="100" placeholder="Otomatis dari nama file">
+              </label>
+              <details class="provided-lyrics">
+                <summary>Sudah punya subtitle SRT?</summary>
+                <label for="provided-srt">Tempel isi SRT</label>
+                <textarea id="provided-srt" name="srt" rows="4" maxlength="120000"></textarea>
+              </details>
+              <button class="primary" type="submit">Buat Video &amp; Shorts <span aria-hidden="true">↗</span></button>
             </form>
+            <div class="production-progress-panel">
+              <label for="production-picker">Buka hasil sebelumnya</label>
+              <select id="production-picker"><option value="">Pilih proyek di PC ini</option></select>
+              <p id="production-status" role="status" class="muted">Pilih lagu untuk mulai.</p>
+              <progress id="production-progress" aria-label="Produksi berjalan" hidden></progress>
+            </div>
+          </div>
+          <section class="production-result" id="production-result" aria-labelledby="production-result-title" hidden>
+            <div class="panel-head"><div><h2 id="production-result-title"></h2><p id="production-lyrics-source"></p></div></div>
+            <div id="production-files"></div>
+            <details id="production-editor"><summary>Periksa atau perbaiki lirik</summary>
+              <form id="production-retry">
+                <label for="production-srt">Lirik dengan waktu tampil (SRT)</label>
+                <textarea id="production-srt" name="srt" rows="8" maxlength="120000"></textarea>
+                <button class="quiet" type="submit">Render Ulang dengan Lirik Ini</button>
+              </form>
+            </details>
           </section>
-        </div>
+        </section>
+        <div class="office-heading"><div><h2>Kantor virtual</h2><p class="intro">Buka ruangan untuk melihat staf dan tugas.</p></div><button class="quiet" type="button" data-view="office">Buka Denah <span aria-hidden="true">↗</span></button></div>
+        <section class="panel floor-panel" aria-label="Denah kantor ringkas">
+          <div id="floor-preview" class="floor floor-preview"></div>
+        </section>
+        <details class="panel office-practice">
+          <summary>Latihan perintah dan proyek simulasi <span class="mode">DEMO</span></summary>
+          <div class="practice-layout">
+            <div><h2>General Manager</h2><p class="muted">Nara menyusun rencana latihan. File media diproduksi lewat panel di atas.</p>
+              <div class="actions"><button type="button" class="quiet" data-action="demo">Jalankan Demo</button><button type="button" class="quiet" data-action="new">Buat Proyek Demo</button></div>
+              <div id="stats" class="stats"></div>
+            </div>
+            <div><div class="command-thread" id="command-thread"></div>
+              <form id="command-form">
+                <label for="command">Instruksi latihan CEO</label>
+                <textarea id="command" name="brief" maxlength="1200" rows="3" required placeholder="Contoh: siapkan rencana video dan tiga Shorts."></textarea>
+                <button class="quiet" type="submit">Susun Rencana Demo <span aria-hidden="true">↗</span></button>
+              </form>
+            </div>
+          </div>
+        </details>
         <div class="lower">
           <section class="panel" aria-labelledby="current-title">
-            <div class="panel-head"><h2 id="current-title">Antrean &amp; persetujuan</h2><button type="button" class="quiet" data-view="projects">Buka proyek</button></div>
+            <div class="panel-head"><h2 id="current-title">Antrean proyek DEMO</h2><button type="button" class="quiet" data-view="projects">Buka proyek</button></div>
             <div id="queue"></div>
           </section>
           <section class="panel" aria-labelledby="health-title">
-            <div class="panel-head"><h2 id="health-title">Status produksi</h2><button type="button" class="quiet" data-view="settings">Koneksi</button></div>
+            <div class="panel-head"><h2 id="health-title">Koneksi Studio PC</h2><button type="button" class="quiet" data-view="settings">Koneksi</button></div>
             <div id="health"></div>
           </section>
         </div>

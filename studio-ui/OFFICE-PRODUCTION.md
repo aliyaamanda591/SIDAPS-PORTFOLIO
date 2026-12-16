@@ -1,6 +1,6 @@
 # Produksi dari File · SIDAPS AI Office
 
-Dari dashboard [AI Office](https://studio.sidaps.online/ai-office/), pilih **Produksi dari File**. Buka Studio PC melalui launcher dan gunakan [route lokal](http://127.0.0.1:3231/ai-office/production/). Masukkan judul dan pilih file audio yang boleh kamu gunakan. Opsi ini menerima MP3, WAV, M4A, FLAC, OGG, atau AAC hingga 100 MB dan durasi 18 detik sampai 15 menit.
+Buka [Ruang Produksi AI Office di PC](http://127.0.0.1:3231/ai-office/#produksi), pilih file lagu, lalu tekan **Buat Video & Shorts**. Judul diisi dari nama file dan bisa disunting. Status, hasil, subtitle, dan unduhan muncul di beranda yang sama. Halaman [AI Office publik](https://studio.sidaps.online/ai-office/) memberi tombol untuk membuka Studio PC. Opsi ini menerima MP3, WAV, M4A, FLAC, OGG, atau AAC hingga 100 MB dan durasi 18 detik sampai 15 menit.
 
 Whisper lokal menyiapkan draf lirik bertiming jika kolom SRT kosong. SRT dapat diberikan sejak awal atau diperbaiki setelah render. Tinjau salah dengar dan waktu lirik sebelum mengunggah. Jika transkripsi tidak menyediakan lirik pada semua potongan, Office menunggu koreksi SRT. Subtitle memakai waktu segmen, bukan sinkronisasi karaoke per kata.
 

@@ -121,3 +121,29 @@ dialog::backdrop{background:#070910c2}
 @media(max-width:790px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar{min-height:0;padding:7px 10px;border-right:0;border-bottom:1px solid var(--line)}.sidebar nav{grid-template-columns:repeat(6, minmax(0,1fr));gap:3px}.sidebar nav button{justify-content:center;padding-inline:3px;text-align:center;font-size:.77rem}.sidebar nav button span{display:none}.sidebar-foot{display:none}.floor{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:660px){.dashboard-grid,.lower{grid-template-columns:minmax(0,1fr)}.heading{align-items:flex-start;flex-direction:column}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.floor{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:430px){.sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.floor{grid-template-columns:repeat(2,minmax(0,1fr))}.room{min-height:88px}.team{grid-template-columns:1fr}.panel-head{align-items:flex-start}.row{flex-wrap:wrap}.topbar{padding-inline:10px}.top-actions{gap:5px}.brand{gap:5px}}
+
+.office-heading{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 10px;
+}
+.office-heading h2{font-size:1.42rem}
+.floor-panel{padding:13px}
+.floor{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:11px;background:#101825}
+.floor::before{opacity:.15}
+.room{
+  min-height:0;display:block;padding:0;overflow:hidden;text-align:left;
+  background:#161f2f!important;box-shadow:0 2px 4px #05091299;border-radius:11px;border-color:#3b4a62;
+}
+.room[data-active=true]{border-color:#a994d7;box-shadow:0 0 0 1px #a891d456}
+.room-scene{width:100%;aspect-ratio:20/11;display:block;background:#101825}
+.room-info{border-top:1px solid #2b394e;display:block;padding:8px 9px;min-height:53px}
+.room-info strong{font-size:.85rem;line-height:1.16}
+.room-info small{display:block;margin-top:3px;color:#aab8cd;line-height:1.15}
+.room[data-active=true] small{color:#e9d7ff}
+.office-practice{margin:14px 0}
+.office-practice summary{cursor:pointer;font-size:1rem;font-weight:650}
+.office-practice summary .mode{margin-inline-start:7px}
+.practice-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:13px}
+.practice-layout .stats{margin:12px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1050px){.floor{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:610px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px}.practice-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){.room-info{padding-inline:6px}.room-info strong{font-size:.77rem}}

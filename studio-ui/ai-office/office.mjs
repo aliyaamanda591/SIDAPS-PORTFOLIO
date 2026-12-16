@@ -1,6 +1,7 @@
 import {rooms,staff,states,demoBrief,newOffice,employee,personName,createProject,addTask,
   approvalGate,canAdvance,advance,decide,retry,recordError,setPriority,stats,employeeState} from './model.mjs';
 import {adapters,liveReady,probeAdapters} from './adapters.mjs';
+import {officeScene} from './office-scene.mjs';
 
 const key='sidaps-ai-office-v01';
 const $=id=>document.getElementById(id);
@@ -14,6 +15,12 @@ let loadWarning='';
 let health={};
 let checking=false;
 let office=readOffice();
+let studioActivity=null;
+window.addEventListener('sidaps-production',event=>{
+  studioActivity=event.detail;
+  if(view==='overview')renderFloor('floor-preview');
+  if(view==='office')renderFloor('floor-full');
+});
 
 function readOffice() {
   try {
@@ -110,12 +117,20 @@ function metric(key,label,value) {
 }
 function renderFloor(id) {
   const roomsUI=rooms.map(room=>{
-    const people=staff.filter(person=>person.room===room.id);
-    const active=people.filter(person=>['Sedang bekerja','Menerima tugas','Membutuhkan revisi'].includes(employeeState(office,person.id))).length;
+    const demoStaff=staff.filter(person=>person.room===room.id).map(person=>({
+      name:person.name,active:['Sedang bekerja','Menerima tugas','Membutuhkan revisi'].includes(employeeState(office,person.id)),
+    }));
+    const production=studioActivity?.room===room.id&&studioActivity.active;
+    const people=room.id==='ceo'?[{name:'CEO',active:stats(office).review>0}]:room.id==='meeting'
+      ?[{name:'Nara',active:false},{name:'Rima',active:false}]:demoStaff;
+    const count=demoStaff.filter(person=>person.active).length;
+    const caption=production?studioActivity.label:room.id==='ceo'?`${stats(office).review} persetujuan DEMO`:
+      count?`${count} staf bertugas · DEMO`:room.id==='meeting'?'Ruang koordinasi':`${people.length} staf`;
     const tile=button('',()=>openRoom(room.id),'room');
     tile.setAttribute('aria-label','Buka '+room.name);
-    tile.append(append('span',[element('span',room.icon),element('i')],{class:'iso','aria-hidden':'true'}),
-      element('strong',room.name),element('small',room.id==='ceo'?`${stats(office).review} persetujuan`:active?`${active} tugas aktif`:(people.length?`${people.length} anggota`:'Koordinasi')));
+    tile.setAttribute('data-active',String(Boolean(production||count)));
+    tile.append(officeScene(room.id,people.map((person,index)=>production&&index===0?{...person,active:true}:person),
+      Boolean(production||count)),append('span',[element('strong',room.name),element('small',caption)],{class:'room-info'}));
     return tile;
   });
   renderInto(id,roomsUI);
@@ -196,7 +211,7 @@ function openRoom(id) {
   const roomEvents=office.events.filter(event=>people.some(person=>[event.from,event.to].includes(person.id))).slice(-8).reverse();
   showDialog(room.name,append('div',[muted(room.description),element('h3','Tim divisi'),
     group(people.map(person=>button(person.name,()=>openProfile(person.id)))),
-    element('h3','Tugas dan laporan'),
+    element('h3','Tugas dan laporan'),studioActivity?.room===id&&studioActivity.active?status(studioActivity.label):null,
     roomTasks.length?append('div',roomTasks.map(({task,project})=>append('div',[
       element('span',`${task.name} · ${project.title}`),taskStatus(task),button('Tinjau',()=>openTask(project.id,task.id))
     ],{class:'row'}))):muted('Belum ada tugas divisi.'),
