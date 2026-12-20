@@ -80,7 +80,11 @@ export function decoratePage(html:string,language:Language,page?:PublicPage):str
   const idUrl=page?LANGUAGE_PATHS[page].id:'',enUrl=page?LANGUAGE_PATHS[page].en:'';
   const globe='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18Z"/></svg>';
   const control='<nav class="sidaps-language" aria-label="'+(language==='en'?'Language':'Bahasa')+'" data-id-path="'+idUrl+'" data-en-path="'+enUrl+'"><div class="sidaps-language-inner"><span class="sidaps-language-label">'+globe+'<span>'+(language==='en'?'Language':'Bahasa')+'</span></span><div class="sidaps-language-options"><a data-language="id" lang="id" hreflang="id" href="'+(idUrl||'?lang=id')+'"'+(language==='id'?' aria-current="true"':'')+'><span class="language-code" aria-hidden="true">ID</span><span class="language-name">Indonesia</span></a><a data-language="en" lang="en" hreflang="en" href="'+(enUrl||'?lang=en')+'"'+(language==='en'?' aria-current="true"':'')+'><span class="language-code" aria-hidden="true">EN</span><span class="language-name">English</span></a></div></div></nav>';
-  html=html.replace('</head>','<link rel="stylesheet" href="/language.css?v=2"><link rel="stylesheet" href="/controls.css?v=1"></head>');
-  html=html.replace(/<body([^>]*)>/,'<body$1>'+control);
+  html=html.replace('</head>','<link rel="stylesheet" href="/language.css?v=3"><link rel="stylesheet" href="/controls.css?v=1"></head>');
+  const dashboardHeader=/<header class="app-header">/.test(html)&&/<div class="header-actions"[^>]*>/.test(html);
+  if(dashboardHeader){
+    const settings='<details class="account-language-settings"><summary><span aria-hidden="true">⚙</span><span>'+(language==='en'?'Settings':'Pengaturan')+'</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>'+control+'</details>';
+    html=html.replace(/<div class="header-actions"[^>]*>/,tag=>tag+settings);
+  }else html=html.replace(/<body([^>]*)>/,'<body$1>'+control);
   return html.replace('</body>','<script src="/language.js?v=1" defer></script></body>');
 }

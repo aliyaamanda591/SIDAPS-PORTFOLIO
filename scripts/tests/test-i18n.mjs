@@ -27,6 +27,15 @@ for(const source of [loginHtml,portfolioHtml]){
  assert.equal((translated.match(/class="sidaps-language"/g)||[]).length,1);
  assert.deepEqual([...translated.matchAll(/\bid="([^"]*)"/g)].map(m=>m[1]),[...source.matchAll(/\bid="([^"]*)"/g)].map(m=>m[1]),'Keep all behavior hooks');
 }
+for(const language of ['id','en']){
+ const dashboard=decoratePage(portfolioHtml,language);
+ assert.match(dashboard,/<div class="header-actions"[^>]*><details class="account-language-settings"><summary/);
+ assert.match(dashboard,/<details class="account-language-settings">[\s\S]*?<nav class="sidaps-language"[\s\S]*?<\/nav><\/details>/);
+ assert.doesNotMatch(dashboard,/<body[^>]*><nav class="sidaps-language"/,'No dashboard language bar');
+ assert.doesNotMatch(dashboard,/<details class="account-language-settings"[^>]* open/,'Settings start collapsed');
+ assert.match(decoratePage(landingHtml,language,'home'),/<body[^>]*><nav class="sidaps-language"/);
+ assert.match(decoratePage(loginHtml,language),/<body[^>]*><nav class="sidaps-language"/);
+}
 const scriptOption=`<script>const example='<option>MASUK</option><a href="/?login=1">Masuk</a>';</script>`;
 assert.ok(decoratePage('<html lang="id"><head></head><body>'+scriptOption+'</body></html>','en').includes(scriptOption));
 const option=decoratePage('<html lang="id"><head></head><body><select><option>MASUK</option><option value="KELUAR">Keluar</option></select></body></html>','en');
