@@ -35,3 +35,12 @@ Referensi Google: [situs multibahasa/multiregional](https://developers.google.co
 Browser Chrome terpisah: halaman Inggris diuji pada lebar 320/390/768/1440px, demo pada 390/1280px, login/About/artikel pada 390px dan beranda Indonesia pada 390px. Tidak ditemukan overflow horizontal atau exception JavaScript. Pergantian ID → EN → ID diuji; penambahan BBCA dan pembelian 100 lembar senilai Rp500.000 berhasil pada mode demo, termasuk mempertahankan teks catatan pengguna. Tidak ada pembelian/penjualan di akun nyata. Sumber kripto eksternal sempat menolak permintaan lokal (403, diteruskan API sebagai 502); penerjemahan tidak mengubah penyedia harga atau mekanisme kegagalannya. Pemeriksaan itu tidak boleh dilaporkan sebagai keberhasilan seluruh API harga.
 
 Jika kamus atau penerjemah browser diperbarui setelah rilis, naikkan versi query aset di `lib/i18n/index.ts` dan `public/language.js` untuk menghindari kamus lama dari cache.
+
+## Rilis produksi yang diverifikasi
+
+- Source fitur: commit GitHub `83cb25f` (main).
+- Worker produksi: `sidaps-portfolio`, Cloudflare. Versi baru `2c18ad78-4b45-41c6-8b66-0639e985d20d` diaktifkan pada 100% trafik melalui `wrangler versions upload` lalu `wrangler versions deploy`. Versi sebelumnya `dbceeb5d-d000-46b6-a7be-c9f21705577c` tetap tersedia sebagai riwayat.
+- Binding D1 DB, ASSETS, dan nama kedua secret runtime dibandingkan sebelum/sesudah rilis dan tetap sama. Tidak ada migrasi, query penulisan data akun, perubahan DNS, trigger/rute domain, konfigurasi Firebase, atau deployment branch pengaman Sites.
+- HTTP produksi: keenam URL publik, robots/sitemap dan aset bahasa 200; canonical/hreflang sesuai pasangan bahasa; login/demo noindex; `/api/state` tanpa akun 401; alias Workers mengarah 301 ke domain utama.
+- Matriks browser diulang terhadap `https://sidaps.online`, termasuk perpindahan bahasa dan pembelian contoh BBCA. Seluruh pemeriksaan berhasil tanpa exception JavaScript/overflow horizontal. Pencatatan dilakukan hanya pada demo.
+- Push GitHub bukan bukti rilis domain. Periksa status Worker dan HTTP domain sesudahnya. Dua integrasi Vercel juga melaporkan status gagal pada commit fitur; jangan menyebut seluruh pemeriksaan layanan eksternal lulus. Rilis produksi Cloudflare berhasil diverifikasi secara terpisah; konfigurasi Vercel tidak diubah pada tugas ini.

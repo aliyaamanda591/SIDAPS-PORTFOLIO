@@ -75,3 +75,8 @@ Peta lengkap: `docs/development/SOURCE-MAP.md`. Jangan memindai seluruh repo jik
 - Pertahankan route, field data, migrasi dan identitas hosting. Cabang pengaman Firebase tetap terpisah dari main.
 - Migrasi domain diminta pengguna: semua host `*.workers.dev` yang mencapai Worker diarahkan 301 ke `https://sidaps.online`, path/query dipertahankan; localhost tidak dialihkan. Jangan memakai Host/X-Forwarded-Host dari header sebagai tujuan redirect.
 - Sitemap hanya berisi halaman publik canonical yang benar-benar ada; login/demo/reset/data akun bukan halaman SEO. `lib/site-seo.ts` adalah sumber title, description dan JSON-LD; jangan membuat rating/ulasan palsu.
+
+## Penerbitan dua bahasa
+
+- Implementasi Indonesia/Inggris dan SEO internasional: `docs/development/MULTILINGUAL-SEO.md` (termasuk URL, verifikasi dan versi rilis).
+- Domain utama diverifikasi pada Worker Cloudflare `sidaps-portfolio`. Jangan menganggap push GitHub, status Vercel, atau proyek Sites arsip sebagai bukti domain utama sudah diperbarui. Cocokkan binding versi aktif sebelum rilis; pertahankan DB/secret dan jangan mengubah trigger/DNS untuk perubahan UI.
