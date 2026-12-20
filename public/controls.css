@@ -1,0 +1,32 @@
+/* Presentation only. No scripts, data, navigation targets or business rules. */
+#sidaps-portfolio{--control-radius:12px;--control-size:44px}
+#sidaps-portfolio body :is(button,a.btn,a.button,a.nav-login,a.demo-entry){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sidaps-portfolio body :is(.btn,.button,.nav-login,.add-button,.phone-actions button,.workspace-tools button,.demo-entry,.google-signin-button,#emailSubmit){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--control-size);max-width:100%;padding:11px 16px;border-radius:var(--control-radius)!important;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease}
+#sidaps-portfolio body :is(.btn,.button,.nav-login,.add-button,.phone-actions button,.workspace-tools button,.demo-entry,.google-signin-button,#emailSubmit):is(:disabled,[aria-disabled=true]){cursor:not-allowed;opacity:.58;box-shadow:none!important;filter:none}
+#sidaps-portfolio body :is(button,a.btn,a.button,a.nav-login,a.demo-entry):focus-visible{outline:3px solid var(--gold,#b49554)!important;outline-offset:3px}
+#sidaps-portfolio body :is(button,.btn,.button)[aria-busy=true]{cursor:progress}
+#sidaps-portfolio body :is(.btn,.button,.nav-login,.add-button):active:not(:disabled){filter:brightness(.96)}
+#sidaps-portfolio body :is(.hero-cta,.phone-actions,.workspace-tools>div,.dash-heading,.overview-heading){gap:10px}
+#sidaps-portfolio body .phone-actions{flex-wrap:wrap}
+#sidaps-portfolio body .phone-actions button{flex:1 1 auto}
+#sidaps-portfolio body :is(.asset-tabs button,.market-chart-tabs button,.chart-tabs button,.theme-option){min-height:40px;font-family:inherit;font-size:13px;line-height:1.4}
+#sidaps-portfolio body :is(.asset-tabs,.market-chart-tabs,.chart-tabs){gap:6px}
+#sidaps-portfolio body :is(.asset-tabs button,.market-chart-tabs button,.chart-tabs button)[aria-pressed=true]{font-weight:700}
+#sidaps-portfolio body :is(.password-toggle,.drawer-close){min-width:44px;min-height:44px;border-radius:10px}
+#sidaps-portfolio body :is(.login-recovery-link button,.dash-foot button,.closing-demo){min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.4}
+#sidaps-portfolio body .login-recovery-link button{padding:8px 4px;font-size:13px}
+#sidaps-portfolio body .email-auth-links button{min-height:44px;line-height:1.4}
+#sidaps-portfolio body .email-auth-links{gap:10px;flex-wrap:wrap}
+#sidaps-portfolio body :is(.asset-actions,.overview-heading){flex-wrap:wrap}
+#sidaps-portfolio body .overview-heading .btn{min-width:0;padding:10px 12px;font-size:12px}
+#sidaps-portfolio body :is(.directory-actions,.table-scroll) .btn{min-height:36px;padding:7px 10px;font-size:12px}
+#sidaps-portfolio body [hidden]{display:none!important}
+@media(hover:hover){#sidaps-portfolio body :is(.btn,.button,.nav-login,.add-button,.demo-entry,.google-signin-button):hover:not(:disabled){box-shadow:0 4px 12px #0c37211a!important;filter:brightness(1.035)}}
+@media(max-width:650px){#sidaps-portfolio body :is(.btn,.button,.nav-login,.add-button,.phone-actions button,.workspace-tools button){font-size:13px;padding:10px 12px}#sidaps-portfolio body .hero-cta{flex-wrap:wrap}#sidaps-portfolio body .hero-cta>.button{flex:1 1 180px}#sidaps-portfolio body :is(.asset-tabs button,.market-chart-tabs button,.chart-tabs button,.theme-option){min-height:44px}#sidaps-portfolio body .overview-heading .btn{font-size:12px;padding:10px 8px}#sidaps-portfolio body .workspace-tools>div{display:flex;flex-wrap:wrap;gap:8px}#sidaps-portfolio body .workspace-tools>div>button{flex:1 1 auto}}
+@media(max-width:380px){#sidaps-portfolio body .nav{gap:8px;flex-wrap:wrap;height:auto;min-height:76px;padding-block:12px}#sidaps-portfolio body .nav .brand{font-size:19px}#sidaps-portfolio body .theme-option{padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){#sidaps-portfolio body :is(button,.btn,.button,.nav-login,.demo-entry){transition:none!important}}
+/* Readable labels on the existing dark capital card, in both themes. */
+#sidaps-portfolio body .capital-stat :is(.label,.overview-stat-caption,.overview-stat-bottom){color:#d5e6db!important}
+#sidaps-portfolio body .sell-example{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.4}
+#sidaps-portfolio body .tabs .tab{min-height:44px;font-size:13px;line-height:1.4}
+@media(max-width:650px){#sidaps-portfolio body .sell-example{min-height:44px}}
