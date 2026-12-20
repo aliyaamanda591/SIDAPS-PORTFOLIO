@@ -11,13 +11,14 @@
    const explicit=target==='en'?control.dataset.enPath:control.dataset.idPath;
    url.pathname=explicit||(paths[url.pathname]||url.pathname);
    if(!explicit)url.searchParams.set('lang',target);else url.searchParams.delete('lang');
+   if(control.closest('#settingsLanguageControl'))url.searchParams.set('settings','1');
    // A public-page switch retains navigation intent; account/reset parameters are never discarded.
    if(explicit&&!url.searchParams.has('login')&&!url.searchParams.has('demo'))url.searchParams.delete('view');
    link.href=url.pathname+url.search+url.hash;
    link.addEventListener('click',()=>{try{localStorage.setItem('sidaps-ui-language',target);document.cookie='sidaps_language='+target+'; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch{}});
  }
  if(language!=='en')return;
- const [{createTranslator},dictionary]=await Promise.all([import('/i18n-core.mjs?v=1'),fetch('/locales/en.json?v=1',{credentials:'omit',cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Language file unavailable');return r.json();})]);
+ const [{createTranslator},dictionary]=await Promise.all([import('/i18n-core.mjs?v=1'),fetch('/locales/en.json?v=2',{credentials:'omit',cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Language file unavailable');return r.json();})]);
  const translate=createTranslator(dictionary);
  const skip='.sidaps-language,script,style,textarea,[contenteditable],pre,code,[translate="no"],[data-no-translate],#profileDisplayName,#profileEmail,#profileLoginNote,.account-chip-name,.account-name,.user-name,#recentRows td:nth-child(3),#txRows td:nth-child(3)';
  function textNode(node){

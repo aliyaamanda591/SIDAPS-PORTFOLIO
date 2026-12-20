@@ -20,8 +20,9 @@ Teknologi: TypeScript, Vinext/Vite, route Next.js, Cloudflare Worker + D1. Root 
 | Landing aktif dan konten SEO | `lib/landing-html.ts` → `lib/landing-wealth-html.ts` (hero/teks publik aktif); jangan mengubah modul hero lama untuk mengganti halaman tayang |
 | Artikel pemula | `lib/content/portfolio-guide.ts` (isi/meta), `lib/blog-html.ts`, `app/blog/cara-mencatat-portofolio-investasi/route.ts`, `public/blog.css`; tanpa akses akun |
 | Pengenalan merek | `lib/about-html.ts`, `app/tentang-sidaps/route.ts`; nama lengkap/alias bersama di `lib/site-seo.ts`, FAQ/tautan pada landing aktif |
-| Tombol bersama dan pemilih bahasa | `public/controls.css` (ukuran/hierarki/fokus tombol), `public/language.css` (pemilih bahasa), markup global di `lib/i18n/index.ts` (dashboard: pemilih bahasa di accordion Pengaturan pada header-actions/menu akun; publik/login: bar atas); perubahan ini hanya presentasi dan tidak mengganti handler |
+| Tombol bersama dan pemilih bahasa | `public/controls.css` (ukuran/hierarki/fokus tombol), `public/language.css` (pemilih bahasa), markup global di `lib/i18n/index.ts` (dashboard: bahasa ada di halaman Pengaturan/Preferensi; publik/login: bar atas); perubahan ini hanya presentasi dan tidak mengganti handler |
 | Bahasa Indonesia/Inggris | `lib/i18n/index.ts` (HTML/URL/SEO), `lib/i18n/public-content.ts` (artikel EN), `public/locales/en.json` (kamus; cari frasa dahulu), `public/{language.js,language.css,i18n-core.mjs}` (UI dinamis); halaman publik EN di `app/en/**/route.ts`; detail `docs/development/MULTILINGUAL-SEO.md` |
+| Pusat pengaturan/tema | `lib/portfolio/views/settings-preferences.ts`, `public/settings-center.{js,css}`; `hosted-auth.ts` hanya memilih tab preferences. Tombol tema/privasi/bantuan dipindahkan sebagai node asli; jangan menggandakan handler atau storage. `?settings=1` mempertahankan halaman saat bahasa berubah. |
 | Route API | `app/api/{auth/[action],state,admin/accounts,prices/[source],market-board}/route.ts` |
 | Halaman reset | `app/reset-password/route.ts` |
 | Landing | `lib/landing-html.ts` → `lib/landing/{head,hero,market-before,features,tutorial-faq-footer}.ts` |

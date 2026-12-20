@@ -22,17 +22,17 @@ assert.equal(translateMarkup('<button>Masuk</button><input placeholder="Kata san
 const scripts=html=>[...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map(m=>m[0]);
 for(const source of [loginHtml,portfolioHtml]){
  const translated=decoratePage(source,'en');
- assert.deepEqual(scripts(translated).slice(0,-1),scripts(source),'UI translation must not alter auth, financial, bootstrap or other scripts');
+ assert.deepEqual(scripts(translated).filter(tag=>!/^<script src="\/(language|settings-center)\.js\?v=\d+" defer><\/script>$/.test(tag)),scripts(source),'UI translation must not alter auth, financial, bootstrap or other scripts');
  assert.match(translated,/<html[^>]*lang="en"/);
  assert.equal((translated.match(/class="sidaps-language"/g)||[]).length,1);
  assert.deepEqual([...translated.matchAll(/\bid="([^"]*)"/g)].map(m=>m[1]),[...source.matchAll(/\bid="([^"]*)"/g)].map(m=>m[1]),'Keep all behavior hooks');
 }
 for(const language of ['id','en']){
  const dashboard=decoratePage(portfolioHtml,language);
- assert.match(dashboard,/<div class="header-actions"[^>]*><details class="account-language-settings"><summary/);
- assert.match(dashboard,/<details class="account-language-settings">[\s\S]*?<nav class="sidaps-language"[\s\S]*?<\/nav><\/details>/);
+ assert.match(dashboard,/<div id="settingsLanguageControl"[^>]*><nav class="sidaps-language"/);
  assert.doesNotMatch(dashboard,/<body[^>]*><nav class="sidaps-language"/,'No dashboard language bar');
- assert.doesNotMatch(dashboard,/<details class="account-language-settings"[^>]* open/,'Settings start collapsed');
+ assert.ok(dashboard.includes('id="dev-preferences"'));
+ for(const id of ['balanceVisibilityButton','cloudPasswordForm','devImport','profileForm'])assert.equal((dashboard.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Keep a single original control: '+id);
  assert.match(decoratePage(landingHtml,language,'home'),/<body[^>]*><nav class="sidaps-language"/);
  assert.match(decoratePage(loginHtml,language),/<body[^>]*><nav class="sidaps-language"/);
 }

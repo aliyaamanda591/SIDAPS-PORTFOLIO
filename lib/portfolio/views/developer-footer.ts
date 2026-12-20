@@ -1,8 +1,9 @@
-export const portfolioDeveloperFooterHtml = `<section id="developer" class="panel">
+import { settingsPreferencesHtml } from './settings-preferences';
+export const portfolioDeveloperFooterHtml = `<section id="developer" class="panel"><div class="settings-page-header"><button type="button" class="settings-back" data-settings-back aria-label="Kembali ke dashboard">←</button><div><h2>Pengaturan</h2><p>Preferensi, akun, dan data dalam satu tempat.</p></div></div>
 <div class="admin-hero">
 <div class="admin-profile"><button type="button" class="admin-avatar profile-edit-button" id="adminAvatar" onclick="openProfileEditor()" aria-label="Ubah foto profil" title="Ubah foto profil">D</button>
 <div><span class="admin-eyebrow">PUSAT KENDALI PORTOFOLIO</span>
-<h2 id="adminUsername">Profil pengguna</h2>
+<p id="settingsAccountEmail" class="settings-account-email" translate="no"></p><h2 id="adminUsername" translate="no">Profil pengguna</h2>
 <div class="admin-roles" id="adminRoles">
 </div>
 </div>
@@ -17,12 +18,13 @@ export const portfolioDeveloperFooterHtml = `<section id="developer" class="pane
 <div class="dev-workspace">
 <aside class="dev-sidebar">
 <div class="dev-nav-label">PENGATURAN</div>
-<nav class="dev-navigation" aria-label="Pengaturan Admin dan Developer"><button type="button" class="dev-nav-btn active" data-dev-view="overview" onclick="showDevView('overview')"><span aria-hidden="true">▦</span> Ringkasan &amp; data</button><button type="button" class="dev-nav-btn" data-dev-view="security" onclick="showDevView('security')"><span aria-hidden="true">◇</span> Keamanan akun</button><button type="button" class="dev-nav-btn" data-dev-view="activity" onclick="showDevView('activity')"><span aria-hidden="true">◷</span> Riwayat aktivitas</button><button type="button" class="dev-nav-btn" data-dev-view="members" data-owner-only onclick="showDevView('members')"><span aria-hidden="true">♙</span> Daftar anggota</button><button type="button" class="dev-nav-btn" data-dev-view="advanced" data-owner-only onclick="showDevView('advanced')"><span aria-hidden="true">⌘</span> Pengaturan lanjutan</button>
+<nav class="dev-navigation" aria-label="Pengaturan akun"><button type="button" class="dev-nav-btn active" data-dev-view="preferences" onclick="showDevView('preferences')"><span aria-hidden="true">☷</span> Preferensi</button><button type="button" class="dev-nav-btn" data-dev-view="overview" onclick="showDevView('overview')"><span aria-hidden="true">▦</span> Ringkasan &amp; data</button><button type="button" class="dev-nav-btn" data-dev-view="security" onclick="showDevView('security')"><span aria-hidden="true">◇</span> Keamanan akun</button><button type="button" class="dev-nav-btn" data-dev-view="activity" onclick="showDevView('activity')"><span aria-hidden="true">◷</span> Riwayat aktivitas</button><button type="button" class="dev-nav-btn" data-dev-view="members" data-owner-only onclick="showDevView('members')"><span aria-hidden="true">♙</span> Daftar anggota</button><button type="button" class="dev-nav-btn" data-dev-view="advanced" data-owner-only onclick="showDevView('advanced')"><span aria-hidden="true">⌘</span> Pengaturan lanjutan</button>
 </nav>
 <div class="dev-sidebar-note">Backup berkala membantu menjaga catatan investasimu tetap aman.</div>
 </aside>
 <div class="dev-content">
-<div class="dev-view active" id="dev-overview">
+${settingsPreferencesHtml}
+<div class="dev-view" id="dev-overview">
 <div data-owner-only class="card cloud-owner-note"><b id="cloudAccountCount">Akun pemilik situs</b>
 <p>Untuk memindahkan portofolio pribadimu, unduh backup JSON dari web lama, lalu impor lewat menu di bawah. Portofolio lama tidak disertakan dalam halaman publik.</p>
 </div>
