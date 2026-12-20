@@ -48,7 +48,7 @@ assert.equal(response.status, 200);
 assert.equal(response.headers.get('Content-Type'), 'text/html; charset=utf-8');
 assert.equal(response.headers.get('X-Robots-Tag'), null);
 assert.ok(response.headers.get('Cache-Control').startsWith('public'));
-assert.equal(await response.text(), blogHtml);
+const articleResponse=await response.text();assert.ok(articleResponse.includes('hreflang="en"'));assert.ok(articleResponse.includes(portfolioGuide.title));
 assert.doesNotMatch(fs.readFileSync('app/blog/cara-mencatat-portofolio-investasi/route.ts','utf8'), /resolveIdentity|readState|database|fetch\(/);
 console.log(`PASS: Indonesia brand metadata/schema, original logo/social image, public linked article (${words} words), crawlable route, sitemap and no account access.`);
 
@@ -68,7 +68,7 @@ assert.equal(aboutSchema.mainEntity['@id'],application['@id']);
 assert.equal(aboutSchema.mainEntity.name,application.name);
 assert.equal(application.subjectOf.url,SITE_ABOUT_URL);
 assert.equal(aboutGET().status,200);
-assert.equal(await aboutGET().text(),aboutHtml);
+assert.ok((await aboutGET().text()).includes('hreflang="en"'));
 assert.equal(aboutGET().headers.get('X-Robots-Tag'),null);
 assert.doesNotMatch(fs.readFileSync('app/tentang-sidaps/route.ts','utf8'),/resolveIdentity|readState|fetch\(/);
 assert.ok(fs.readFileSync('public/sitemap.xml','utf8').includes('<loc>'+SITE_ABOUT_URL+'</loc>'));

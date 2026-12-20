@@ -6,6 +6,7 @@ const tests=[
   "test-audit-regressions.mjs",
   "test-brand-display.mjs",
   "test-brand-seo.mjs",
+  "test-i18n.mjs",
   "test-canonical-login.mjs",
   "test-demo-mode.mjs",
   "test-demo-market-prices.mjs",
