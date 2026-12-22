@@ -28,3 +28,18 @@
  .playlist-columns .panel-head .actions{gap:5px}
  .playlist-columns .panel-head .actions button{padding-inline:8px}
 }
+
+.playlist-example {
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.playlist-example-image { display: block; border-radius: 10px; }
+.playlist-example-image img { display: block; width: 100%; height: auto; border-radius: inherit; }
+
+@media (max-width: 700px) {
+  .playlist-example { grid-template-columns: minmax(0, 1fr); }
+}

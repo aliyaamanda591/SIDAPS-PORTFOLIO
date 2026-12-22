@@ -363,3 +363,26 @@ body.studio-home {
 @media (max-width: 390px) {
   .studio-switch--playlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (max-width: 780px) {
+  .studio-home .studio-nav-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 4px 9px;
+  }
+
+  .studio-home .studio-brand { justify-self: start; }
+  .studio-switch--home {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .studio-switch--home a { padding-inline: 6px; }
+}
+
+@media (max-width: 380px) {
+  .studio-switch--home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+#tools-title { scroll-margin-top: 155px; }
