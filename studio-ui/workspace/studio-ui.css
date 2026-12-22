@@ -411,3 +411,74 @@ body.studio-editor { background: var(--ui-bg); }
       linear-gradient(90deg, #10221df6 0%, #10221dde 37%, #10221d54 75%);
   }
 }
+
+@font-face {
+  font-family: Manrope;
+  src: url("./fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 750;
+  font-display: swap;
+}
+
+:root {
+  --ui-display-font: Manrope, system-ui, sans-serif;
+  --ui-text-font: Inter, system-ui, sans-serif;
+}
+
+body.studio-home, body.studio-office-ui, body.studio-editor,
+.studio-masthead, .studio-editor #root,
+.studio-editor #root :is(button, input, select, textarea) {
+  font-family: var(--ui-text-font);
+}
+
+.studio-monogram, .studio-wordmark,
+#ruang-kerja h2, .front-tool h3,
+.studio-home :is(.maker-header, .maker-panel) :is(h1, h2, h3),
+.studio-office-ui :is(h1, h2, h3),
+.studio-editor #root :is(h1, h2, h3) {
+  font-family: var(--ui-display-font);
+}
+
+.front-intro h1 {
+  font: 760 clamp(3.1rem, 7.3vw, 6.25rem)/.98 var(--ui-display-font);
+  letter-spacing: -.048em;
+}
+
+.front-intro h1 em { color: #b8f8d4; }
+.front-intro p { max-width: 36ch; font-size: clamp(.94rem, 1.35vw, 1.06rem); line-height: 1.62; }
+.studio-home .front-actions a { font-weight: 650; }
+.front-tool h3 { font-weight: 750; }
+.front-tool p { font-size: .875rem; line-height: 1.52; }
+.studio-home .maker-header h1 { letter-spacing: -.042em; }
+.studio-music #root main h1 {
+  font-size: clamp(1.5rem, 3.25vw, 2.18rem);
+  font-weight: 760;
+  line-height: 1.16;
+  letter-spacing: -.034em;
+}
+.studio-editor #root :is([data-testid="global-new-video-btn"], [data-testid="v3-create-video-btn"], [data-testid="shorts-browser-render"]) {
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+.front-hero { background: #16332a; border-color: #487164; }
+.front-art img { filter: brightness(1.31) saturate(1.07); }
+.front-art::after {
+  background-image: linear-gradient(0deg, #16332acb 0%, #16332a00 31%),
+    linear-gradient(90deg, #16332a 0%, #16332af4 17%, #16332a48 45%, #16332a00 77%);
+}
+@media (max-width: 600px) {
+  .front-art::after {
+    background-image: linear-gradient(0deg, #16332abf 0%, #16332a00 37%),
+      linear-gradient(90deg, #16332af6 0%, #132c24df 34%, #132c2440 77%, #132c241a 100%);
+  }
+}
+@media (max-width: 360px) {
+  .front-intro h1 { font-size: 2.8rem; }
+}
