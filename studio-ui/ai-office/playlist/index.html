@@ -8,12 +8,29 @@
   <link rel="stylesheet" href="/ai-office/office.css">
   <link rel="stylesheet" href="/ai-office/playlist/playlist.css?v=4">
   <script type="module" src="/ai-office/playlist/playlist.mjs?v=3"></script>
+  <link rel="stylesheet" href="/workspace/studio-ui.css">
 </head>
-<body>
+<body class="studio-office-ui">
   <a class="skip" href="#workspace">Lewati ke konten</a>
-  <header class="topbar">
-    <a class="brand" href="/ai-office/"><span class="brand-mark" aria-hidden="true">S</span><span>SIDAPS <strong>AI Office</strong></span></a>
-    <a class="quiet" href="/ai-office/">Kembali ke Office</a>
+  <header class="studio-masthead">
+    <div class="studio-bar">
+      <a class="studio-wordmark" href="/"><span class="studio-monogram" aria-hidden="true">S</span><span>SIDAPS <b>Studio</b></span></a>
+      <nav class="studio-navigation" aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/" aria-current="page">Robot Playlist</a>
+      </nav>
+      <button class="studio-menu-button" type="button" popovertarget="studio-menu"><span>Ruang kerja</span><i aria-hidden="true"></i></button>
+      <nav class="studio-menu" id="studio-menu" popover aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/" aria-current="page">Robot Playlist</a>
+      </nav>
+    </div>
   </header>
   <main id="workspace" class="playlist-main" tabindex="-1">
     <header class="playlist-heading">

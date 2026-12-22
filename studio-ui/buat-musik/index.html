@@ -8,16 +8,27 @@
   <link rel="stylesheet" href="/workspace/studio.css">
   <link rel="stylesheet" href="/workspace/music-maker.css?v=2">
   <script src="/workspace/music-maker.js?v=2" defer></script>
+  <link rel="stylesheet" href="/workspace/studio-ui.css">
 </head>
 <body class="studio-home maker-page">
   <a class="studio-skip" href="#studio-content">Lewati ke konten</a>
-  <header class="studio-chrome">
-    <div class="studio-nav-inner">
-      <a class="studio-brand" href="/"><span class="studio-mark" aria-hidden="true">S</span><span>SIDAPS<span class="studio-brand-tail"> Studio</span></span></a>
-      <nav class="studio-switch" aria-label="Navigasi Studio">
-        <a href="/buat-musik/" aria-current="page">Buat Musik</a>
-        <a href="/music/">Music Video</a>
-        <a href="/shorts/">Shorts</a>
+  <header class="studio-masthead">
+    <div class="studio-bar">
+      <a class="studio-wordmark" href="/"><span class="studio-monogram" aria-hidden="true">S</span><span>SIDAPS <b>Studio</b></span></a>
+      <nav class="studio-navigation" aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/" aria-current="page">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/">Robot Playlist</a>
+      </nav>
+      <button class="studio-menu-button" type="button" popovertarget="studio-menu"><span>Ruang kerja</span><i aria-hidden="true"></i></button>
+      <nav class="studio-menu" id="studio-menu" popover aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/" aria-current="page">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/">Robot Playlist</a>
       </nav>
     </div>
   </header>

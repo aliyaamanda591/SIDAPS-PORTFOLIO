@@ -6,60 +6,71 @@
   <meta name="theme-color" content="#101019">
   <meta name="description" content="Buat lagu, video musik, Shorts, dan playlist di SIDAPS Studio. Kelola produksi dari AI Office.">
   <title>SIDAPS Studio · Musik, Video &amp; Shorts</title>
-  <link rel="stylesheet" href="/workspace/studio.css?v=studio-tools">
+  <link rel="stylesheet" href="/workspace/studio.css">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/workspace/studio-ui.css">
 </head>
 <body class="studio-home">
   <a class="studio-skip" href="#studio-content">Lewati ke konten</a>
-  <header class="studio-chrome">
-    <div class="studio-nav-inner">
-      <a class="studio-brand" href="/" aria-current="page"><span class="studio-mark" aria-hidden="true">S</span><span>SIDAPS<span class="studio-brand-tail"> Studio</span></span></a>
-      <nav class="studio-switch studio-switch--home" aria-label="Navigasi Studio">
-        <a href="/buat-musik/">Buat Musik</a>
-        <a href="/music/">Music Video</a>
-        <a href="/shorts/">Shorts</a>
-        <a href="/ai-office/">AI Office</a>
-        <a href="/ai-office/playlist/">Robot Playlist</a>
+  <header class="studio-masthead">
+    <div class="studio-bar">
+      <a class="studio-wordmark" href="/" aria-current="page"><span class="studio-monogram" aria-hidden="true">S</span><span>SIDAPS <b>Studio</b></span></a>
+      <nav class="studio-navigation" aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/">Robot Playlist</a>
+      </nav>
+      <button class="studio-menu-button" type="button" popovertarget="studio-menu"><span>Ruang kerja</span><i aria-hidden="true"></i></button>
+      <nav class="studio-menu" id="studio-menu" popover aria-label="Ruang kerja Studio">
+      <a href="/buat-musik/">Buat Musik</a>
+      <a href="/music/">Music Video</a>
+      <a href="/shorts/">Shorts</a>
+      <a href="/ai-office/">AI Office</a>
+      <a href="/ai-office/playlist/">Robot Playlist</a>
       </nav>
     </div>
   </header>
-  <main class="workspace-home" id="studio-content" tabindex="-1">
-    <section class="workspace-hero" aria-labelledby="studio-title">
-      <div class="workspace-intro">
-        <h1 id="studio-title">Ruang kreatif<br> <em>untuk musikmu.</em></h1>
-        <p class="workspace-copy">Buat lagu, video musik, Shorts, dan playlist. Kelola alur produksi di AI Office.</p>
-        <div class="workspace-actions">
+  <main class="studio-front" id="studio-content" tabindex="-1">
+    <section class="front-hero" aria-labelledby="studio-title">
+      <div class="front-art" aria-hidden="true"><img src="/workspace/music-frame.webp" alt="" fetchpriority="high"></div>
+      <div class="front-intro">
+        <h1 id="studio-title">Dari lagu<br><em>ke layar.</em></h1>
+        <p>Buat musik, video, dan Shorts. Susun playlist atau kelola produksinya di AI Office.</p>
+        <div class="front-actions">
           <a class="workspace-primary" href="/buat-musik/">Buat Musik <span aria-hidden="true">↗</span></a>
-          <a class="workspace-secondary" href="#tools-title">Lihat ruang kerja</a>
-
+          <a class="workspace-secondary" href="#ruang-kerja">Lihat ruang kerja <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div class="workspace-art">
-        <img src="/workspace/music-frame.webp" alt="Karakter SIDAPS di kota pada malam hari" fetchpriority="high">
-      </div>
     </section>
-    <section class="workspace-tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Pilih ruang kerja</h2>
-      <div class="workspace-engines">
-        <a class="workspace-engine" href="/buat-musik/">
-          <span class="engine-type">LAGU &amp; VOKAL</span><span class="engine-arrow" aria-hidden="true">↗</span>
-          <h3>Buat Musik</h3><p>Tulis lirik dan dengarkan audisi vokal F01 dan M01.</p>
+    <section id="ruang-kerja" aria-labelledby="tools-title">
+      <h2 id="tools-title">Ruang kerja</h2>
+      <div class="front-tools">
+        <a class="front-tool" href="/buat-musik/">
+          <span class="front-icon" aria-hidden="true">♫</span>
+          <div><h3>Buat Musik</h3><p>Tulis lirik dan bandingkan vokal F01 dan M01.</p></div>
+          <span class="front-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="workspace-engine" href="/music/">
-          <span class="engine-type">VIDEO 16:9</span><span class="engine-arrow" aria-hidden="true">↗</span>
-          <h3>Music Video Studio</h3><p>Susun adegan dan lirik, lalu ekspor video dengan audio lagu.</p>
+        <a class="front-tool" href="/music/">
+          <span class="front-icon" aria-hidden="true">▷</span>
+          <div><h3>Music Video</h3><p>Susun adegan, lirik, dan video musik 16:9.</p></div>
+          <span class="front-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="workspace-engine" href="/shorts/">
-          <span class="engine-type">VIDEO 9:16</span><span class="engine-arrow" aria-hidden="true">↗</span>
-          <h3>Shorts Studio</h3><p>Potong klip, atur framing dan subtitle, lalu unduh MP4.</p>
+        <a class="front-tool" href="/shorts/">
+          <span class="front-icon" aria-hidden="true">▯</span>
+          <div><h3>Shorts</h3><p>Buat klip vertikal 9:16 dengan subtitle.</p></div>
+          <span class="front-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="workspace-engine" href="/ai-office/">
-          <span class="engine-type">ALUR PRODUKSI</span><span class="engine-arrow" aria-hidden="true">↗</span>
-          <h3>AI Office</h3><p>Mulai dari audio yang kamu punya, siapkan lirik, lalu tinjau hasil video dan Shorts.</p>
+        <a class="front-tool" href="/ai-office/">
+          <span class="front-icon" aria-hidden="true">▦</span>
+          <div><h3>AI Office</h3><p>Ubah file lagu menjadi video lirik dan tiga Shorts.</p></div>
+          <span class="front-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="workspace-engine" href="/ai-office/playlist/">
-          <span class="engine-type">KOMPILASI AUDIO</span><span class="engine-arrow" aria-hidden="true">↗</span>
-          <h3>Robot Playlist</h3><p>Pilih lagu dan urutannya. Ekspor video dengan banner, thumbnail, dan timestamp YouTube.</p>
+        <a class="front-tool" href="/ai-office/playlist/">
+          <span class="front-icon" aria-hidden="true">≡</span>
+          <div><h3>Robot Playlist</h3><p>Gabungkan lagu pilihan dengan banner dan timestamp.</p></div>
+          <span class="front-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
     </section>
