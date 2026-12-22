@@ -345,3 +345,21 @@ body.studio-home {
 @media (prefers-reduced-motion: reduce) {
   .studio-editor #root :is([data-testid="v3-create-video-btn"], [data-testid="shorts-browser-render"]) svg { animation: none; }
 }
+
+/* Keep all four Music Video destinations visible on smaller screens. */
+@media (max-width: 620px) {
+  .studio-chrome:has(.studio-switch--playlist) .studio-nav-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 4px 9px;
+  }
+  .studio-switch--playlist {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .studio-switch--playlist a { padding-inline: 5px; font-size: .8rem; }
+}
+@media (max-width: 390px) {
+  .studio-switch--playlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
