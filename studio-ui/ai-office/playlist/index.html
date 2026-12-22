@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131e">
+  <title>Robot Playlist · SIDAPS Studio</title>
+  <link rel="stylesheet" href="/ai-office/office.css">
+  <link rel="stylesheet" href="/ai-office/playlist/playlist.css">
+  <script type="module" src="/ai-office/playlist/playlist.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Lewati ke konten</a>
+  <header class="topbar">
+    <a class="brand" href="/ai-office/"><span class="brand-mark" aria-hidden="true">S</span><span>SIDAPS <strong>AI Office</strong></span></a>
+    <a class="quiet" href="/ai-office/">Kembali ke Office</a>
+  </header>
+  <main id="workspace" class="playlist-main" tabindex="-1">
+    <header class="playlist-heading">
+      <div><p class="overline">SIDAPS STUDIO</p><h1>Robot Playlist</h1><p class="intro">Satukan video musik di library menjadi satu MP4 dengan chapter tiap lagu.</p></div>
+      <span class="mode" id="playlist-local" hidden><i></i> Studio PC</span>
+    </header>
+    <div id="playlist-connection" class="panel playlist-connection" role="status">Memeriksa library Studio PC…</div>
+    <div id="playlist-editor" class="playlist-columns" hidden>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Urutan lagu</h2><p id="playlist-count"></p></div>
+          <button id="playlist-reset" class="quiet" type="button">Pilih semua</button>
+        </div>
+        <ol id="playlist-list" class="playlist-list"></ol>
+      </section>
+      <section class="panel playlist-job">
+        <h2>Buat video playlist</h2>
+        <form id="playlist-form">
+          <label for="playlist-title">Judul playlist</label>
+          <input id="playlist-title" name="title" value="SIDAPS MUSIC · Playlist 10 Lagu" maxlength="100" required>
+          <button class="primary" type="submit">Buat Video Playlist <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="playlist-progress">
+          <label for="playlist-history">Riwayat ekspor</label>
+          <select id="playlist-history"><option value="">Buka playlist</option></select>
+          <p id="playlist-status" class="muted" role="status"></p>
+          <progress id="playlist-progress" max="100" value="0" aria-label="Progres playlist" hidden></progress>
+          <button id="playlist-retry" class="quiet" type="button" hidden>Coba Lagi</button>
+        </div>
+      </section>
+    </div>
+    <section id="playlist-result" class="panel playlist-result" hidden>
+      <div class="panel-head"><div><h2 id="playlist-result-title"></h2><p id="playlist-details"></p></div></div>
+      <video id="playlist-video" controls playsinline preload="metadata" aria-label="Video playlist hasil ekspor"></video>
+      <div id="playlist-downloads" class="actions"></div>
+    </section>
+  </main>
+</body>
+</html>

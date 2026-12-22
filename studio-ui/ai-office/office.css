@@ -147,3 +147,6 @@ dialog::backdrop{background:#070910c2}
 @media(max-width:1050px){.floor{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:610px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px}.practice-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.room-info{padding-inline:6px}.room-info strong{font-size:.77rem}}
+
+
+@media(max-width:410px){.topbar:has(.playlist-entry){height:auto;min-height:68px;flex-wrap:wrap;padding-block:8px}}
