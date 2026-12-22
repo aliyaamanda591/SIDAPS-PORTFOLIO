@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#10131e">
   <title>Robot Playlist · SIDAPS Studio</title>
   <link rel="stylesheet" href="/ai-office/office.css">
-  <link rel="stylesheet" href="/ai-office/playlist/playlist.css">
-  <script type="module" src="/ai-office/playlist/playlist.mjs"></script>
+  <link rel="stylesheet" href="/ai-office/playlist/playlist.css?v=2">
+  <script type="module" src="/ai-office/playlist/playlist.mjs?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Lewati ke konten</a>
@@ -23,8 +23,8 @@
     <div id="playlist-connection" class="panel playlist-connection" role="status">Memeriksa library Studio PC…</div>
     <div id="playlist-editor" class="playlist-columns" hidden>
       <section class="panel">
-        <div class="panel-head"><div><h2>Urutan lagu</h2><p id="playlist-count"></p></div>
-          <button id="playlist-reset" class="quiet" type="button">Pilih semua</button>
+        <div class="panel-head"><div><h2>Pilih dan urutkan lagu</h2><p id="playlist-count" role="status"></p></div>
+          <div class="actions"><button id="playlist-reset" class="quiet" type="button">Pilih semua</button><button id="playlist-clear" class="quiet" type="button">Kosongkan</button></div>
         </div>
         <ol id="playlist-list" class="playlist-list"></ol>
       </section>
@@ -32,8 +32,8 @@
         <h2>Buat video playlist</h2>
         <form id="playlist-form">
           <label for="playlist-title">Judul playlist</label>
-          <input id="playlist-title" name="title" value="SIDAPS MUSIC · Playlist 10 Lagu" maxlength="100" required>
-          <button class="primary" type="submit">Buat Video Playlist <span aria-hidden="true">↗</span></button>
+          <input id="playlist-title" name="title" placeholder="Diisi sesuai jumlah lagu pilihan" maxlength="100">
+          <button class="primary" type="submit" disabled><span id="playlist-submit-label">Buat Video Playlist</span> <span aria-hidden="true">↗</span></button>
         </form>
         <div class="playlist-progress">
           <label for="playlist-history">Riwayat ekspor</label>

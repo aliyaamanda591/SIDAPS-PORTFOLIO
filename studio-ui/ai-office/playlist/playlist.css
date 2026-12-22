@@ -20,3 +20,11 @@
 #playlist-video{display:block;width:100%;background:#0d1018;max-height:460px;border-radius:10px;margin-bottom:12px}
 @media(max-width:700px){.playlist-columns{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.playlist-heading{align-items:flex-start}.track-row{grid-template-columns:18px minmax(0,1fr) auto;gap:4px}.track-controls{gap:3px}.track-controls button{min-width:36px}.track-choice{gap:4px}}
+
+.track-row[data-selected="true"]{background:#1e2438}
+.track-row[data-selected="true"] .track-order{color:var(--lav);font-weight:650}
+@media(max-width:420px){
+ .playlist-columns .panel-head{flex-wrap:wrap;align-items:flex-start}
+ .playlist-columns .panel-head .actions{gap:5px}
+ .playlist-columns .panel-head .actions button{padding-inline:8px}
+}

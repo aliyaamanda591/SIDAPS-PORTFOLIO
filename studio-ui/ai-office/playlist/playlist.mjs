@@ -3,6 +3,10 @@ const $=id=>document.getElementById(id);
 const form=$('playlist-form'),list=$('playlist-list'),history=$('playlist-history'),progress=$('playlist-progress');
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let tracks=[],chosen=new Set(),selected='',timer,generation=0,busy=false;
+let suggestedTitle='';
+const titleInput=$('playlist-title');
+const submit=form.querySelector('button[type=submit]');
+const selectedTracks=()=>tracks.filter(track=>chosen.has(track.id));
 
 function action(title,url,download=false){
  const anchor=document.createElement('a');
@@ -22,14 +26,15 @@ async function request(path,options={}){
  return payload;
 }
 function setStatus(text){$('playlist-status').textContent=text;}
-function draw(focusId=''){
+function draw(focusId='',focusControl='button'){
  list.replaceChildren();
+ const ordered=selectedTracks();
  tracks.forEach((track,index)=>{
   const row=node('li','','track-row');
   const label=node('label','','track-choice');
   const check=node('input');
   check.type='checkbox';check.checked=chosen.has(track.id);
-  check.addEventListener('change',()=>{if(check.checked)chosen.add(track.id);else chosen.delete(track.id);counts();});
+  check.addEventListener('change',()=>{if(check.checked)chosen.add(track.id);else chosen.delete(track.id);draw(track.id,'input');});
   const description=node('span',track.title);
   description.append(node('small',track.kind==='video'?'Video musik':'Audio · visual SIDAPS'));
   label.append(check,description);
@@ -37,8 +42,10 @@ function draw(focusId=''){
   for(const [amount,glyph,name] of [[-1,'↑','Naikkan'],[1,'↓','Turunkan']]){
    const button=node('button',glyph,'quiet');
    button.type='button';button.setAttribute('aria-label',name+' '+track.title);
-   const target=index+amount;
-   button.disabled=target<0||target>=tracks.length;
+   const position=ordered.findIndex(item=>item.id===track.id);
+   const neighbor=position>=0?ordered[position+amount]:undefined;
+   const target=neighbor?tracks.indexOf(neighbor):-1;
+   button.disabled=target<0;
    button.addEventListener('click',()=>{
     [tracks[index],tracks[target]]=[tracks[target],tracks[index]];
     draw(track.id);
@@ -46,20 +53,28 @@ function draw(focusId=''){
    order.append(button);
   }
   row.dataset.track=track.id;
-  row.append(node('span',String(index+1),'track-order'),label,order);list.append(row);
+  row.dataset.selected=String(check.checked);
+  const position=check.checked?String(ordered.indexOf(track)+1):'–';
+  row.append(node('span',position,'track-order'),label,order);list.append(row);
  });
  counts();
- if(focusId)list.querySelector(`[data-track="${focusId}"] button:not(:disabled)`)?.focus();
+ if(focusId)list.querySelector(`[data-track="${focusId}"] ${focusControl}:not(:disabled)`)?.focus();
 }
 function counts(){
- $('playlist-count').textContent=`${chosen.size} lagu dipilih`;
- form.querySelector('button').disabled=busy||chosen.size<2;
- $('playlist-reset').disabled=!tracks.length;
+ const count=chosen.size;
+ $('playlist-count').textContent=`${count} lagu dipilih`;
+ $('playlist-submit-label').textContent=count>=2&&count<=40?`Buat Playlist ${count} Lagu`:'Buat Video Playlist';
+ $('playlist-reset').disabled=!tracks.length||count===tracks.length||tracks.length>40;
+ $('playlist-clear').disabled=count===0;
+ const nextTitle=count?`SIDAPS MUSIC · Playlist ${count} Lagu`:'';
+ if(!titleInput.value||titleInput.value===suggestedTitle)titleInput.value=nextTitle;
+ suggestedTitle=nextTitle;
+ submit.disabled=busy||count<2||count>40;
 }
 function setBusy(next){
  busy=next;
  progress.hidden=!busy;
- form.querySelector('button').disabled=busy||chosen.size<2;
+ submit.disabled=busy||chosen.size<2||chosen.size>40;
 }
 async function refresh(){
  const jobs=await request('/jobs');
@@ -110,12 +125,18 @@ async function open(id){
 $('playlist-reset').addEventListener('click',()=>{
  chosen=new Set(tracks.map(track=>track.id));draw();
 });
+$('playlist-clear').addEventListener('click',()=>{
+ chosen.clear();draw();list.querySelector('input')?.focus();
+});
 history.addEventListener('change',()=>void open(history.value));
 form.addEventListener('submit',async event=>{
- event.preventDefault();setBusy(true);setStatus('Menyiapkan playlist…');
+ event.preventDefault();
+ const picked=selectedTracks();
+ if(busy||picked.length<2||picked.length>40)return;
+ setBusy(true);setStatus('Menyiapkan playlist…');
  try{
   const response=await request('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({title:$('playlist-title').value,tracks:tracks.filter(track=>chosen.has(track.id)).map(track=>track.id)})});
+   body:JSON.stringify({title:titleInput.value.trim()||suggestedTitle,tracks:picked.map(track=>track.id)})});
   selected=response.id;await refresh();await open(response.id);
  }catch(error){setBusy(false);setStatus(error.message);}
 });
@@ -134,15 +155,15 @@ async function connect(){
  }
  try{
   const library=await request('/library');
-  tracks=library.tracks;chosen=new Set(tracks.map(track=>track.id));
-  locationNotice.textContent=tracks.length?'Library Audio Sidaps ditemukan. Pilih lagu dan atur urutannya.'
+  tracks=library.tracks;
+  locationNotice.textContent=tracks.length?'Centang lagu yang mau kamu gabungkan. Nomor menunjukkan urutan putar, dan panah mengubah urutan lagu pilihan.'
    :'Library kosong. Letakkan lagu di subfolder Music Video atau Audio di Music/Audio Sidaps.';
-  $('playlist-title').value='SIDAPS MUSIC · Playlist '+tracks.length+' Lagu';
   $('playlist-local').hidden=false;$('playlist-editor').hidden=false;draw();
   try{selected=sessionStorage.getItem('sidaps-playlist-selected')||'';}catch{}
   const jobs=await refresh();
-  const recent=history.value||jobs.find(job=>job.status==='ready')?.id;
-  if(recent){history.value=recent;await open(recent);}
+  const recent=jobs.find(job=>job.id===selected&&['queued','running'].includes(job.status));
+  if(recent)await open(recent.id);
+  else{selected='';history.value='';try{sessionStorage.removeItem('sidaps-playlist-selected');}catch{}}
  }catch(error){locationNotice.textContent=error.message;}
 }
 void connect();
