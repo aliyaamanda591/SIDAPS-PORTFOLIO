@@ -19,15 +19,15 @@ async function entries(directory) {
   catch (error) { if(error.code==='ENOENT')return []; throw error; }
 }
 
-export async function listPlaylistTracks(directory = defaultPlaylistLibrary()) {
+export async function listPlaylistTracks(directory = defaultPlaylistLibrary(), {preferAudio=false} = {}) {
   const groups=(await entries(directory)).filter(entry=>entry.isDirectory()).sort((left,right)=>sorter.compare(left.name,right.name));
   const library=[];
   for(const group of groups){
     const folder=join(directory,group.name);
     const children=await entries(folder);
-    const type=children.some(entry=>entry.name==='Music Video'&&entry.isDirectory())?'video':'audio';
+    const type=!preferAudio&&children.some(entry=>entry.name==='Music Video'&&entry.isDirectory())?'video':'audio';
     const candidates=[];
-    for (const [kind,subfolder] of [[type,type==='video'?'Music Video':'Audio'],['audio','Audio']]) {
+    for (const [kind,subfolder] of [[type,type==='video'?'Music Video':'Audio'],['audio','Audio'],['video','Music Video']]) {
       if(candidates.length||!children.some(entry=>entry.name===subfolder&&entry.isDirectory()))continue;
       const sources=(await entries(join(folder,subfolder))).filter(file=>file.isFile()&&mediaType[kind].has(extname(file.name).toLowerCase()));
       sources.sort((a,b)=>sorter.compare(a.name,b.name));
@@ -58,7 +58,7 @@ export async function inspectPlaylistFile(path,{chapters=false}={}) {
     audio:parsed.streams?.find(stream=>stream.codec_type==='audio'),chapters:parsed.chapters??[]};
 }
 
-function execute(args,{cwd,onSeconds=()=>{}}={}){
+export function execute(args,{cwd,onSeconds=()=>{}}={}){
   return new Promise((resolve,reject)=>{
     const child=spawn(ffmpeg(),['-nostdin','-hide_banner','-v','error','-progress','pipe:1','-nostats',...args],
       {cwd,windowsHide:true,stdio:['ignore','pipe','pipe']});

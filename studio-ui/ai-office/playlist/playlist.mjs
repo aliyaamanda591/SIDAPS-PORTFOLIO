@@ -36,7 +36,7 @@ function draw(focusId='',focusControl='button'){
   check.type='checkbox';check.checked=chosen.has(track.id);
   check.addEventListener('change',()=>{if(check.checked)chosen.add(track.id);else chosen.delete(track.id);draw(track.id,'input');});
   const description=node('span',track.title);
-  description.append(node('small',track.kind==='video'?'Video musik':'Audio · visual SIDAPS'));
+  description.append(node('small',track.kind==='video'?'Audio diambil dari video':'Audio asli'));
   label.append(check,description);
   const order=node('div','','track-controls');
   for(const [amount,glyph,name] of [[-1,'↑','Naikkan'],[1,'↓','Turunkan']]){
@@ -90,8 +90,11 @@ function showResult(job){
  const seconds=Math.round(job.duration%60);
  $('playlist-details').textContent=`${job.trackIds.length} lagu · ${minutes} menit ${seconds} detik · 1080p`;
  const video=job.files.find(file=>file.name==='playlist.mp4');
+ const banner=job.files.find(file=>file.name==='thumbnail.jpg');
+ if(banner)$('playlist-video').poster=banner.url;
+ else $('playlist-video').removeAttribute('poster');
  $('playlist-video').src=video.url;
- const labels={'playlist.mp4':'Unduh Video MP4','chapters.txt':'Unduh Timestamp YouTube','playlist.json':'Unduh Detail Playlist'};
+ const labels={'playlist.mp4':'Unduh Video MP4','thumbnail.jpg':'Unduh Thumbnail Banner','chapters.txt':'Unduh Timestamp YouTube','playlist.json':'Unduh Detail Playlist'};
  $('playlist-downloads').replaceChildren(...job.files.map(file=>action(labels[file.name],file.url,true)));
 }
 async function open(id){
@@ -156,7 +159,7 @@ async function connect(){
  try{
   const library=await request('/library');
   tracks=library.tracks;
-  locationNotice.textContent=tracks.length?'Centang lagu yang mau kamu gabungkan. Nomor menunjukkan urutan putar, dan panah mengubah urutan lagu pilihan.'
+  locationNotice.textContent=tracks.length?'Centang lagu yang ingin dipakai. Urutan ini menjadi daftar judul di banner dan urutan audionya.'
    :'Library kosong. Letakkan lagu di subfolder Music Video atau Audio di Music/Audio Sidaps.';
   $('playlist-local').hidden=false;$('playlist-editor').hidden=false;draw();
   try{selected=sessionStorage.getItem('sidaps-playlist-selected')||'';}catch{}

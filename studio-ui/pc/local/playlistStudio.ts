@@ -4,14 +4,16 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { listPlaylistTracks, renderPlaylist } from './playlistRenderer.mjs';
+import { renderBannerPlaylist } from './playlistBanner.mjs';
 
 const route='/api/playlist';
 const hosts=new Set(['127.0.0.1','localhost','[::1]']);
 const addresses=new Set(['127.0.0.1','::ffff:127.0.0.1','::1']);
 const projectId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const documents=new Set(['playlist.mp4','chapters.txt','playlist.json']);
+const bannerDocuments=new Set([...documents,'thumbnail.jpg']);
 type Row={id:string;title:string;status:string;data:string;error:string|null;owner:number|null};
-type Data={trackIds:string[];progress:{stage:string;percent:number;track?:string};duration?:number;bytes?:number};
+type Data={mode?:'banner';trackIds:string[];progress:{stage:string;percent:number;track?:string};duration?:number;bytes?:number};
 const alive=(pid:number|null)=>{
   if(!pid)return false;
   try{process.kill(pid,0);return true;}catch(error){return(error as NodeJS.ErrnoException).code==='EPERM';}
@@ -47,7 +49,7 @@ export function createPlaylistStudio(backdrop:string,root=resolve('runtime_data/
     const data=JSON.parse(row.data) as Data;
     return {id:row.id,title:row.title,status:row.status,error:row.error,trackIds:data.trackIds,progress:data.progress,
       duration:data.duration,bytes:data.bytes,files:row.status==='ready'
-        ? [...documents].map(name=>({name,url:`${route}/jobs/${row.id}/files/${name}`})) : []};
+        ? [...(data.mode==='banner'?bannerDocuments:documents)].map(name=>({name,url:`${route}/jobs/${row.id}/files/${name}`})) : []};
   }
 
   async function drain(){
@@ -60,10 +62,11 @@ export function createPlaylistStudio(backdrop:string,root=resolve('runtime_data/
     const data=JSON.parse(entry.data) as Data;
     let updated=0;
     try{
-      const available=await listPlaylistTracks();
+      const available=await listPlaylistTracks(undefined,{preferAudio:data.mode==='banner'});
       const tracks=data.trackIds.map(id=>available.find(track=>track.id===id));
       if(tracks.some(track=>!track))throw Error('Ada lagu yang dipindah dari folder library.');
-      const result=await renderPlaylist({tracks,title:entry.title,backdrop,outputDirectory:join(root,entry.id),onProgress:(progress)=>{
+      const render=data.mode==='banner'?renderBannerPlaylist:renderPlaylist;
+      const result=await render({tracks,title:entry.title,backdrop,outputDirectory:join(root,entry.id),onProgress:(progress)=>{
         data.progress=progress;
         if(Date.now()-updated>=1400||progress.percent>=97){
           updated=Date.now();save.run('running',JSON.stringify(data),null,process.pid,entry.id);
@@ -80,7 +83,7 @@ export function createPlaylistStudio(backdrop:string,root=resolve('runtime_data/
     }
   }
   app.get('/library',async(_req,res,next)=>{
-    try {const tracks=await listPlaylistTracks();res.json({tracks:tracks.map(({id,title,kind})=>({id,title,kind}))});}
+    try {const tracks=await listPlaylistTracks(undefined,{preferAudio:true});res.json({tracks:tracks.map(({id,title,kind})=>({id,title,kind}))});}
     catch(error){next(error);}
   });
   app.get('/jobs',(_req,res)=>{
@@ -101,7 +104,7 @@ export function createPlaylistStudio(backdrop:string,root=resolve('runtime_data/
         return void res.status(409).json({error:'Antrean playlist sedang penuh.'});
       }
       const id=randomUUID();
-      const data:Data={trackIds:ids,progress:{stage:'Dalam antrean',percent:0}};
+      const data:Data={mode:'banner',trackIds:ids,progress:{stage:'Dalam antrean',percent:0}};
       db.prepare("INSERT INTO playlists (id,title,status,data) VALUES (?,?,'queued',?)").run(id,title,JSON.stringify(data));
       res.status(202).json({id});void drain();
     }catch(error){next(error);}
@@ -123,7 +126,9 @@ export function createPlaylistStudio(backdrop:string,root=resolve('runtime_data/
   });
   app.get('/jobs/:id/files/:name',(req,res)=>{
     const job=open(req.params.id);
-    if(job?.status!=='ready'||!documents.has(req.params.name))return void res.sendStatus(404);
+    if(job?.status!=='ready')return void res.sendStatus(404);
+    const data=JSON.parse(job.data) as Data;
+    if(!(data.mode==='banner'?bannerDocuments:documents).has(req.params.name))return void res.sendStatus(404);
     res.sendFile(join(root,job.id,req.params.name));
   });
   app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{
