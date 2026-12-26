@@ -1158,7 +1158,7 @@ export const CreateVideoV3: React.FC<CreateVideoV3Props> = ({
               <option value="piano">Piano</option>
             </select>
           </label>
-          <p className="mb-3 text-xs text-[#A6ADC3]">Mode lokal · animasi rig kanonik SIDAPS</p>
+          <p className="mb-3 text-xs text-[#A6ADC3]">Vokalis SIDAPS baru · animasi panggung dan sinkronisasi bibir</p>
           <input
             id="v3-song-title-input"
             data-testid="v3-song-title-input"
