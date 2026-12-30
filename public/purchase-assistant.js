@@ -28,29 +28,31 @@
   f.buyFeePlan.replaceChildren(...(p?.plans||[]).map(plan=>new Option(english?plan.labelEn:plan.labelId,plan.id)));
   f.buyFeeNote.textContent+=' '+t('Acuan diperiksa: ','Reference checked: ')+catalog.checkedAt;
   f.buyFeePlanField.hidden=!p||p.plans.length<2;
-  f.buyFeePlanField.closest('details').open=!p;
+
   if(reset){setSelect(f.buyFeeMode,p?'auto':'manual');f.buyFeeRate.value=p?String(math.planRate(p.plans[0],0)):'';f.buyMinFee.value=String(p?.plans[0]?.minimum||0);}
   f.buyFeeRate.readOnly=f.buyFeeMode.value==='auto'&&!!p;calculate();
  }
  function fields(){
   if(!state)return;const stock=state.asset.kind==='stock',mode=f.buyCalcMode.value,manual=mode==='manual';
   for(const control of [f.buyFeeMode,f.buyFeePlan,f.buyFeeRate,f.buyMinFee,f.buyExtraFee,f.buyFeeTreatment])control.disabled=manual;
-  f.buyLotsField.hidden=!stock||manual;f.buyLots.disabled=!stock||manual;
+  f.buyLotsField.hidden=!stock||mode!=='lots';f.buyLots.disabled=f.buyLotsField.hidden;
+  byId('buyLotMode').hidden=!stock;byId('buyQtyField').hidden=!manual&&mode!=='quantity';byId('buyAmountField').hidden=!manual;byId('buyPriceField').hidden=manual;
+  f.buyQty.required=manual||mode==='quantity';f.buyLots.required=mode==='lots';f.buyBudget.required=['gross','total'].includes(mode);f.buyAmount.required=manual;byId('purchasePreview').hidden=true;
   f.buyBudgetField.hidden=!['gross','total'].includes(mode);f.buyBudget.disabled=f.buyBudgetField.hidden;
   f.buyBudgetLabel.textContent=mode==='total'?t('ANGGARAN TERMASUK BIAYA (RP)','BUDGET INCLUDING FEES (IDR)'):t('NOMINAL ASET SEBELUM BIAYA (RP)','ASSET AMOUNT BEFORE FEES (IDR)');
-  f.buyRoundLotsField.hidden=!stock||manual||mode==='quantity';
+  f.buyRoundLotsField.hidden=!stock||manual||['quantity','lots'].includes(mode);
   f.buyFeeTreatmentField.hidden=state.asset.kind!=='crypto';
   f.buyPrice.required=!manual;f.buyQty.setCustomValidity('');
  }
  function calculate(force=false){
   if(!state||syncing)return;fields();state.result=null;
-  const mode=f.buyCalcMode.value;
+  const mode=f.buyCalcMode.value==='lots'?'quantity':f.buyCalcMode.value;
   if(mode==='manual'){f.buyCalcBreakdown.textContent=t('Mode manual: jumlah unit dan total mengikuti bukti transaksi. Kalkulator tidak mengganti kedua angka tersebut.','Manual mode: units and total follow your receipt. The calculator does not replace either value.');updatePurchasePreview();return;}
   const price=math.parseRupiah(f.buyPrice.value,english?'en':'id'),q=Number(f.buyQty.value),budget=math.parseRupiah(f.buyBudget.value,english?'en':'id');
   const auto=f.buyFeeMode.value==='auto'&&state.profile,plan=auto?state.profile.plans.find(p=>p.id===f.buyFeePlan.value):null;
   const rate=plan?math.planRate(plan,mode==='quantity'?price*q:budget):f.buyFeeRate.value===''?NaN:Number(f.buyFeeRate.value);
   try{
-   if(mode==='quantity'&&!f.buyQty.value||mode!=='quantity'&&!f.buyBudget.value){f.buyCalcBreakdown.textContent=t('Isi jumlah unit/lot atau nominal untuk menghitung.','Enter units/lots or an amount to calculate.');if(!state.editingAmount)f.buyAmount.value='';updatePurchasePreview();return;}
+   if(mode==='quantity'&&!f.buyQty.value||mode!=='quantity'&&!f.buyBudget.value){f.buyCalcBreakdown.textContent=t('Isi jumlah atau nominal. Total dihitung otomatis.','Enter units or an amount. The total is calculated automatically.');if(!state.editingAmount)f.buyAmount.value='';updatePurchasePreview();return;}
    const result=math.calculatePurchase({price,quantity:q,amount:budget,mode,kind:state.asset.kind,wholeLots:f.buyRoundLots.checked,rate,fixed:Number(f.buyExtraFee.value),minimum:Number(f.buyMinFee.value),deductFromAsset:f.buyFeeTreatment.value==='asset',plan});
    state.result=result;f.buyQty.value=String(result.quantity);if(state.asset.kind==='stock'&&document.activeElement!==f.buyLots)f.buyLots.value=String(result.lots);
    if(!state.editingAmount||force)f.buyAmount.value=String(result.total);
@@ -59,9 +61,9 @@
    const rows=[[t('Jumlah tercatat','Recorded units'),qty(result.quantity)+' '+(state.asset.kind==='stock'?t('lembar','shares'):state.asset.unit)+(result.lots!==null?' · '+qty(result.lots)+' lot':'')],[t('Nilai aset','Asset value'),cash(result.assetValue)],[t('Estimasi fee gabungan + biaya lain','Estimated combined fee + other costs'),cash(result.fee)],[t('Total yang dicatat','Total to record'),cash(result.total)]];
    if(mode!=='quantity'&&result.leftover>0)rows.push([t('Sisa nominal / anggaran','Unused amount / budget'),cash(result.leftover)]);
    for(const [label,value] of rows){const row=document.createElement('div'),name=document.createElement('span'),amount=document.createElement('strong');name.textContent=label;amount.textContent=value;row.append(name,amount);f.buyCalcBreakdown.append(row);}
-   const note=document.createElement('small');note.textContent=t('Estimasi, bukan tagihan platform. Fee gabungan tidak ditambah pajak yang sama dua kali. Cocokkan harga, fee, dan unit bersih dengan bukti transaksi.','Estimate, not a platform invoice. Taxes already in a combined fee are not added twice. Match price, fees, and net units to your receipt.');f.buyCalcBreakdown.append(note);
+   const note=document.createElement('small');note.textContent=t('Estimasi · sesuaikan dengan bukti transaksi.','Estimate · match your receipt.');f.buyCalcBreakdown.append(note);
   }catch(error){
-   const messages={PRICE:t('Isi harga beli per unit yang valid.','Enter a valid purchase price per unit.'),FEE:t('Isi tarif/biaya yang valid atau gunakan mode manual.','Enter a valid fee or use manual mode.'),QUANTITY:t('Saham harus dicatat dalam lembar bulat.','Stock quantities must be whole shares.'),MINIMUM:t('Nominal belum cukup untuk unit/lot minimum. Tambah nominal atau ubah pembulatan lot.','The amount is below the minimum unit/lot. Increase it or adjust lot rounding.'),AMOUNT:t('Isi nominal pembelian yang valid.','Enter a valid purchase amount.')};
+   const messages={PRICE:t('Isi harga beli per unit yang valid.','Enter a valid purchase price per unit.'),FEE:!platform()?t('Pilih platform untuk menghitung biaya.','Choose a platform to estimate fees.'):t('Isi tarif di Rincian biaya, atau pilih Manual sesuai bukti transaksi.','Enter a rate in Fee details, or choose Manual from receipt.'),QUANTITY:t('Saham harus dicatat dalam lembar bulat.','Stock quantities must be whole shares.'),MINIMUM:t('Nominal belum cukup untuk unit/lot minimum. Tambah nominal atau ubah pembulatan lot.','The amount is below the minimum unit/lot. Increase it or adjust lot rounding.'),AMOUNT:t('Isi nominal pembelian yang valid.','Enter a valid purchase amount.')};
    f.buyCalcBreakdown.textContent=messages[error.message]||t('Periksa angka pembelian; nilainya di luar batas kalkulator.','Check the purchase values; they exceed calculator limits.');
    if(error.message==='QUANTITY')f.buyQty.setCustomValidity(messages.QUANTITY);
    if(mode!=='quantity')f.buyQty.value='';if(!state.editingAmount)f.buyAmount.value='';
@@ -73,10 +75,11 @@
   const preserveManualEntry=!!(f.buyQty.value||f.buyAmount.value);
   state={asset:assets[buying],priceEdited:false,editingAmount:false,result:null};
   byId('purchaseCalculator').hidden=false;byId('purchaseFeePanel').hidden=false;
-  setSelect(f.buyCalcMode,preserveManualEntry?'manual':'quantity');f.buyBudget.value='';f.buyPrice.value='';f.buyLots.value='';f.buyRoundLots.checked=true;setSelect(f.buyFeeTreatment,'add');f.buyExtraFee.value='0';reference();profile();
+  byId('buyFeeDetails').open=false;byId('buyExtraDetails').open=false;form.classList.add('purchase-compact');
+  setSelect(f.buyCalcMode,preserveManualEntry?'manual':state.asset.kind==='stock'?'lots':'quantity');f.buyBudget.value='';f.buyPrice.value='';f.buyLots.value='';f.buyRoundLots.checked=true;setSelect(f.buyFeeTreatment,'add');f.buyExtraFee.value='0';reference();profile();
  }
  f.buyQty.addEventListener('input',()=>{if(!state)return;if(f.buyCalcMode.value==='manual'){calculate();return;}setSelect(f.buyCalcMode,'quantity');if(state.asset.kind==='stock')f.buyLots.value=String(Number(f.buyQty.value)/100||'');calculate();});
- f.buyLots.addEventListener('input',()=>{if(!state)return;setSelect(f.buyCalcMode,'quantity');f.buyQty.value=f.buyLots.value?String(Number(f.buyLots.value)*100):'';calculate();});
+ f.buyLots.addEventListener('input',()=>{if(!state)return;setSelect(f.buyCalcMode,'lots');f.buyQty.value=f.buyLots.value?String(Number(f.buyLots.value)*100):'';calculate();});
  f.buyAmount.addEventListener('input',()=>{if(!state||f.buyCalcMode.value==='manual')return;state.editingAmount=true;setSelect(f.buyCalcMode,'total');f.buyBudget.value=f.buyAmount.value;calculate();});
  f.buyAmount.addEventListener('blur',()=>{if(!state)return;state.editingAmount=false;if(f.buyCalcMode.value!=='manual')calculate(true);});
  f.buyCalcMode.addEventListener('change',()=>{if(syncing||!state)return;state.editingAmount=false;if(['gross','total'].includes(f.buyCalcMode.value)&&!f.buyBudget.value)f.buyBudget.value=f.buyCalcMode.value==='gross'?String((math.parseRupiah(f.buyPrice.value,english?'en':'id')||0)*Number(f.buyQty.value)||''):f.buyAmount.value;calculate();});
@@ -87,7 +90,7 @@
  f.buyFeeMode.addEventListener('change',()=>{if(syncing)return;f.buyFeeRate.readOnly=f.buyFeeMode.value==='auto'&&!!state?.profile;calculate();});
  f.buyFeePlan.addEventListener('change',()=>{const plan=state?.profile?.plans.find(p=>p.id===f.buyFeePlan.value);if(plan){f.buyMinFee.value=String(plan.minimum||0);f.buyFeeSource.href=plan.source||state.profile.source;}calculate();});
  f.buyPlatform.addEventListener('change',()=>profile());f.buyPlatformCustom.addEventListener('input',()=>profile());f.buyDate.addEventListener('change',()=>{if(state&&!state.priceEdited&&f.buyDate.value!==localDate()){f.buyPrice.value='';state.priceEdited=true;}reference();profile();});
- form.addEventListener('submit',event=>{if(!state||f.buyCalcMode.value==='manual')return;calculate(true);if(!state.result){event.preventDefault();event.stopImmediatePropagation();f.buyCalcBreakdown.scrollIntoView({block:'nearest'});}},true);
+ form.addEventListener('submit',event=>{if(!state||f.buyCalcMode.value==='manual')return;calculate(true);if(!state.result){event.preventDefault();event.stopImmediatePropagation();if(platform()&&f.buyFeeRate.value==='')byId('buyFeeDetails').open=true;f.buyCalcBreakdown.scrollIntoView({block:'nearest'});}},true);
  form.addEventListener('reset',()=>{state=null;queueMicrotask(()=>{if(modal.classList.contains('show'))init();});});
  new MutationObserver(()=>{if(modal.classList.contains('show')){if(!state||state.asset!==assets[buying])init();}else state=null;}).observe(modal,{attributes:true,attributeFilter:['class']});
  const status=byId('priceStatus');if(status)new MutationObserver(()=>{if(state&&!f.buyPrice.value&&!state.priceEdited){reference();calculate();}}).observe(status,{childList:true,subtree:true,characterData:true});

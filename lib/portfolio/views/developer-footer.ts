@@ -220,26 +220,26 @@ ${settingsPreferencesHtml}
 <div class="modalback" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="purchaseHeading">
 <div class="modal">
 <h3 id="purchaseHeading">Tambah pembelian</h3>
-<p>Catat nominal pembelian dan jumlah unit. Keduanya otomatis masuk ke transaksi dan kepemilikan.</p>
+<p>Pilih platform, lalu isi jumlah atau nominal pembelian.</p>
 <form id="purchaseForm">
-${purchaseCalculatorFieldsHtml}
-<div class="formgrid">
-<div class="field"><label for="buyDate">TANGGAL</label><input id="buyDate" type="date" required>
-</div>
-<div class="field"><label for="buyQty">JUMLAH UNIT <span id="buyUnit"></span></label><span class="balance-input-shell"><input id="buyQty" type="number" min="0.00000001" step="any" required><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
-</div>
-<div class="field"><label for="buyAmount">TOTAL PEMBELIAN TERMASUK BIAYA (RP)</label><span class="balance-input-shell"><input id="buyAmount" type="number" min="1" step="any" required><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
-</div>
-<div class="field"><label for="buyPlatform">PLATFORM</label><select id="buyPlatform" required aria-describedby="buyPlatformHint" onchange="platformChanged('buyPlatform')"><option value="">Pilih platform yang kamu gunakan</option></select>
+<div class="field purchase-platform"><label for="buyPlatform">PLATFORM</label><select id="buyPlatform" required aria-describedby="buyPlatformHint" onchange="platformChanged('buyPlatform')"><option value="">Pilih platform yang kamu gunakan</option></select>
 <div id="buyPlatformCustomWrap" class="platform-custom" hidden><label for="buyPlatformCustom">NAMA PLATFORM / TOKO</label><input id="buyPlatformCustom" maxlength="100" placeholder="Tulis nama platform atau toko" disabled>
 </div><button type="button" class="platform-other-button" id="buyPlatformOtherButton" onclick="selectCustomPlatform('buyPlatform')">＋ Platform lain</button><small class="platform-hint" id="buyPlatformHint">Belum ada? Pilih “Tulis platform lain” untuk menambah nama sendiri.</small>
+</div>
+${purchaseCalculatorFieldsHtml}
+<div class="purchase-legacy-fields"><div class="field" id="buyQtyField"><label for="buyQty">JUMLAH UNIT <span id="buyUnit"></span></label><span class="balance-input-shell"><input id="buyQty" type="number" min="0.00000001" step="any" required><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
+</div>
+<div class="field" id="buyAmountField"><label for="buyAmount">TOTAL PEMBELIAN TERMASUK BIAYA (RP)</label><span class="balance-input-shell"><input id="buyAmount" type="number" min="1" step="any" required><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
+</div>
+</div>
+<details class="purchase-extra" id="buyExtraDetails"><summary>Tanggal &amp; catatan</summary><div class="formgrid"><div class="field"><label for="buyDate">TANGGAL</label><input id="buyDate" type="date" required>
 </div>
 <div class="field full-field"><label for="buyDesc">KETERANGAN (OPSIONAL)</label><span class="balance-input-shell"><input id="buyDesc" maxlength="200" placeholder="Contoh: Pembelian rutin bulanan"><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
 </div>
 </div>
+</details>
 ${purchaseCalculatorFeesHtml}
-<div id="purchasePreview" class="purchase-preview" aria-live="polite">
-</div>
+<div id="purchasePreview" class="purchase-preview" aria-live="polite"></div>
 <div class="modalactions"><button type="button" class="btn soft" onclick="closePurchase()">Batal</button><button class="btn primary">Simpan pembelian</button>
 </div>
 </form>

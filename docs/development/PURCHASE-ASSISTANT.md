@@ -28,3 +28,7 @@ No backend, authentication, D1 bindings, Firebase, account sessions, financial s
 - Browser checks in Indonesian and English: search BBRI/BTC, both calculation directions, provider changes, manual fallback, save through existing handler, resulting payload accepted by existing server financial validator.
 - Viewports 320, 390, 768 and 1280 pixels: no horizontal overflow; modal scrolls on small screens.
 - verify:project checks public scripts/assets/config. Application TypeScript is checked separately from unrelated ignored studio-ui experiments. Build must pass before release.
+
+## Compact entry follow-up
+
+The shared form now shows platform, entry method, price and one quantity/lot/budget field. Stocks start in lots mode; shares and lots never appear as two editable quantity fields together. Automatic totals appear in the summary rather than a duplicate editable total. Manual receipt mode exposes the original quantity and total fields. Date defaults to today; date/notes and detailed fee overrides stay in closed disclosure sections. Unknown tariffs still block automatic saving until explicitly supplied; no zero-fee assumption was added. Extra platform remains available in the existing platform dropdown. Original inputs/handlers and all financial arithmetic are retained.

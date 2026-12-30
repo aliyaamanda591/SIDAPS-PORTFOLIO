@@ -18,3 +18,24 @@
 #purchaseModal .purchase-calc-breakdown small{display:block;color:var(--sp-muted);font-size:11px;line-height:1.7;margin-top:10px}
 #customAssetDetails{border-top:1px solid var(--sp-border);padding-top:12px;margin-top:12px}#customAssetDetails>summary{font-size:12px;line-height:1.7;min-height:40px;cursor:pointer}
 @media(max-width:420px){#purchaseModal .modal{padding:18px}#purchaseModal .purchase-enhancement{padding:12px}#purchaseModal .purchase-calc-grid{gap:11px}#purchaseModal .purchase-calc-title>span{font-size:10px}}
+
+/* Compact entry: one quantity/amount input at a time; optional controls stay closed. */
+#purchaseModal .modal{width:min(560px,calc(100vw - 24px))}
+#purchaseModal #purchaseCalculator{padding:0;border:0;background:transparent;margin:14px 0}
+#purchaseModal #buyLotsField,#purchaseModal #buyBudgetField{grid-column:1/-1}
+#purchaseModal .purchase-legacy-fields .field{margin-bottom:14px}
+#purchaseModal .purchase-extra{border-top:1px solid var(--sp-border);margin:12px 0;padding-top:3px}
+#purchaseModal .purchase-extra>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:12px;color:var(--sp-muted)}
+#purchaseModal .purchase-extra>summary:before{content:'＋';margin-right:8px}
+#purchaseModal .purchase-extra[open]>summary:before{content:'−'}
+#purchaseModal .purchase-extra .formgrid{margin-bottom:14px}
+#purchaseModal .purchase-fees{padding:12px 14px;margin:12px 0}
+#purchaseModal .purchase-calc-breakdown{margin:0}
+#purchaseModal .purchase-fees details{margin-top:8px}
+#purchaseModal .purchase-fees summary{min-height:32px;font-weight:600}
+#purchaseModal .purchase-fee-heading{margin:14px 0 0}
+#purchaseModal #buyFeeNote{margin-bottom:12px}
+#purchaseModal .purchase-compact #buyPlatformOtherButton,#purchaseModal .purchase-compact #buyPlatformHint{display:none}
+#purchaseModal .purchase-compact #buyUseReference{min-height:28px;font-size:11px;padding:4px 0}
+#purchaseModal .purchase-compact .modalactions{margin-top:12px}
+#purchaseModal [hidden]{display:none!important}

@@ -766,5 +766,10 @@
   "CARA POTONG BIAYA": "FEE PAYMENT METHOD",
   "Dibayar dalam rupiah": "Paid in rupiah",
   "Dipotong dari koin yang diterima": "Deducted from received coins",
-  "Tidak menemukan saham? Isi kode manual": "Cannot find the stock? Enter a code manually"
+  "Tidak menemukan saham? Isi kode manual": "Cannot find the stock? Enter a code manually",
+  "Pilih platform, lalu isi jumlah atau nominal pembelian.": "Choose a platform, then enter units or a purchase amount.",
+  "ISI PEMBELIAN DARI": "ENTER PURCHASE BY",
+  "Jumlah lot": "Number of lots",
+  "Tanggal & catatan": "Date & note",
+  "Rincian biaya & penyesuaian": "Fee details & adjustments"
 }
