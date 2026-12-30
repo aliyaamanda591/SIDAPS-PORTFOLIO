@@ -1,3 +1,4 @@
+import { purchaseCalculatorFieldsHtml, purchaseCalculatorFeesHtml } from './purchase-calculator';
 import { settingsPreferencesHtml } from './settings-preferences';
 export const portfolioDeveloperFooterHtml = `<section id="developer" class="panel"><div class="settings-page-header"><button type="button" class="settings-back" data-settings-back aria-label="Kembali ke dashboard">←</button><div><h2>Pengaturan</h2><p>Preferensi, akun, dan data dalam satu tempat.</p></div></div>
 <div class="admin-hero">
@@ -221,6 +222,7 @@ ${settingsPreferencesHtml}
 <h3 id="purchaseHeading">Tambah pembelian</h3>
 <p>Catat nominal pembelian dan jumlah unit. Keduanya otomatis masuk ke transaksi dan kepemilikan.</p>
 <form id="purchaseForm">
+${purchaseCalculatorFieldsHtml}
 <div class="formgrid">
 <div class="field"><label for="buyDate">TANGGAL</label><input id="buyDate" type="date" required>
 </div>
@@ -235,6 +237,7 @@ ${settingsPreferencesHtml}
 <div class="field full-field"><label for="buyDesc">KETERANGAN (OPSIONAL)</label><span class="balance-input-shell"><input id="buyDesc" maxlength="200" placeholder="Contoh: Pembelian rutin bulanan"><span class="balance-input-mask" aria-hidden="true">••••••</span></span>
 </div>
 </div>
+${purchaseCalculatorFeesHtml}
 <div id="purchasePreview" class="purchase-preview" aria-live="polite">
 </div>
 <div class="modalactions"><button type="button" class="btn soft" onclick="closePurchase()">Batal</button><button class="btn primary">Simpan pembelian</button>
@@ -287,10 +290,10 @@ ${settingsPreferencesHtml}
 <div id="assetSelectionPreview" class="asset-selection" aria-live="polite" hidden>
 </div>
 </div>
-<div class="field"><label for="customTicker">ATAU KODE SAHAM LAIN</label><input id="customTicker" maxlength="8" pattern="[A-Za-z]{4}" placeholder="Contoh: ANTM">
+<details id="customAssetDetails" hidden><summary>Tidak menemukan saham? Isi kode manual</summary><div class="field"><label for="customTicker">ATAU KODE SAHAM LAIN</label><input id="customTicker" maxlength="8" pattern="[A-Za-z]{4}" placeholder="Contoh: ANTM">
 </div>
 <div class="field" style="margin-top:10px"><label for="customCompany">NAMA PERUSAHAAN (OPSIONAL)</label><input id="customCompany" maxlength="120">
-</div>
+</div></details>
 <details class="asset-source-info">
 <summary>Sumber harga &amp; platform</summary>
 <p class="muted">Saham untuk catatan Growin, Stockbit, atau sekuritas lain memakai sumber harga BEI. Kripto memakai pasangan IDR Indodax dengan cadangan CoinGecko yang ditandai jelas, diperiksa setiap 5 menit. Platform transaksi dipilih saat mencatat pembelian. Harga terakhir tetap disimpan jika sumber sedang bermasalah.</p>

@@ -89,5 +89,5 @@ export function decoratePage(html:string,language:Language,page?:PublicPage):str
     const settings='<details class="account-language-settings"><summary><span aria-hidden="true">⚙</span><span>'+(language==='en'?'Settings':'Pengaturan')+'</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>'+control+'</details>';
     html=html.replace(/<div class="header-actions"[^>]*>/,tag=>tag+settings);
   }else html=html.replace(/<body([^>]*)>/,'<body$1>'+control);
-  return html.replace('</body>','<script src="/language.js?v=2" defer></script></body>');
+  return html.replace('</body>','<script src="/language.js?v=3" defer></script></body>');
 }

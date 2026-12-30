@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const tests=[
   "test-audit-regressions.mjs",
+  "test-purchase-calculator.mjs",
+  "test-asset-picker-selection.mjs",
   "test-brand-display.mjs",
   "test-brand-seo.mjs",
   "test-i18n.mjs",

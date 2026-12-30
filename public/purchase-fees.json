@@ -1,0 +1,128 @@
+{
+  "checkedAt": "2026-12-30",
+  "profiles": [
+    {
+      "id": "mandiri",
+      "kind": "stock",
+      "aliases": [
+        "GROWIN",
+        "MOST",
+        "MANDIRI SEKURITAS"
+      ],
+      "label": "Mandiri / MOST",
+      "source": "https://www.most.co.id/bantuan/apa-saja-perbedaan-rekening-online-dan-full-service",
+      "noteId": "Acuan OLT Mandiri/MOST. Tarif akun Growin, promo, dan minimum harian dapat berbeda. Minimum di bawah berarti sisa minimum yang belum dibayar hari ini; ubah ke 0 jika sudah terpenuhi.",
+      "noteEn": "Mandiri/MOST online-account reference. Growin account terms, promotions, and daily minimums may differ. The minimum below is the unpaid daily minimum; set it to 0 if already covered.",
+      "plans": [
+        {
+          "id": "online",
+          "labelId": "Online trading",
+          "labelEn": "Online trading",
+          "rate": 0.18,
+          "minimum": 5000
+        },
+        {
+          "id": "full",
+          "labelId": "Full service",
+          "labelEn": "Full service",
+          "rate": 0.25,
+          "minimum": 25000
+        }
+      ]
+    },
+    {
+      "id": "stockbit",
+      "kind": "stock",
+      "aliases": [
+        "STOCKBIT",
+        "STOCKBIT SEKURITAS DIGITAL"
+      ],
+      "label": "Stockbit",
+      "source": "https://help.stockbit.com/id/article/transaksi-saham-berapa-biaya-trading-di-stockbit-sekuritas-1lbkyq9/",
+      "noteId": "Fee beli gabungan 0,15%. Meterai/datafeed hanya ditambahkan bila memang dikenakan; jangan menambahkan pajak yang sudah masuk fee gabungan.",
+      "noteEn": "Combined buy fee of 0.15%. Add stamp/datafeed charges only if applicable; do not add taxes already included in the combined fee.",
+      "plans": [
+        {
+          "id": "regular",
+          "labelId": "Saham reguler",
+          "labelEn": "Regular stocks",
+          "rate": 0.15,
+          "minimum": 0
+        }
+      ]
+    },
+    {
+      "id": "ajaib",
+      "kind": "stock",
+      "aliases": [
+        "AJAIB",
+        "AJAIB SEKURITAS ASIA"
+      ],
+      "label": "Ajaib",
+      "source": "https://ajaib.co.id/pusat-bantuan/saham/apa-ada-biaya-investasi-saham-di-ajaib",
+      "noteId": "Fee acuan mengikuti tingkat nilai transaksi. Market Order menambah 0,1% menurut panduan Ajaib. Cocokkan promo dan biaya aktual akunmu.",
+      "noteEn": "Reference fee follows transaction-value tiers. Market orders add 0.1% according to Ajaib guidance. Check account promotions and actual fees.",
+      "plans": [
+        {
+          "id": "limit",
+          "labelId": "Reguler / limit",
+          "labelEn": "Regular / limit",
+          "tiers": [
+            0.1513,
+            0.1412,
+            0.1311
+          ],
+          "minimum": 0
+        },
+        {
+          "id": "market",
+          "labelId": "Market order",
+          "labelEn": "Market order",
+          "tiers": [
+            0.1513,
+            0.1412,
+            0.1311
+          ],
+          "surcharge": 0.1,
+          "minimum": 0,
+          "source": "https://ajaib.co.id/belajar/ajaib/aplikasi-ajaib-saham-indonesia-kripto-saham-as"
+        }
+      ]
+    },
+    {
+      "id": "indodax",
+      "kind": "crypto",
+      "aliases": [
+        "INDODAX"
+      ],
+      "label": "INDODAX IDR",
+      "source": "https://help.indodax.com/hc/id/articles/4416646599705-Rincian-Biaya-Transaksi-di-INDODAX",
+      "effectiveFrom": "2026-11-25",
+      "noteId": "Acuan all-in-fee pasangan IDR sejak 25 Nov 2026; tidak untuk pasangan USDT. Pilih mode dan cara potong fee sesuai akun. Minimum nilai transaksi dan perubahan tarif tetap mengikuti INDODAX.",
+      "noteEn": "IDR-pair all-in-fee reference from 25 Nov 2026; not for USDT pairs. Match the mode and fee deduction to your account. Order minimums and rate changes remain subject to INDODAX.",
+      "plans": [
+        {
+          "id": "taker",
+          "labelId": "Pro · Taker IDR",
+          "labelEn": "Pro · IDR Taker",
+          "rate": 0.1222,
+          "minimum": 0
+        },
+        {
+          "id": "maker",
+          "labelId": "Pro · Maker IDR",
+          "labelEn": "Pro · IDR Maker",
+          "rate": 0.0111,
+          "minimum": 0
+        },
+        {
+          "id": "lite",
+          "labelId": "Lite · IDR",
+          "labelEn": "Lite · IDR",
+          "rate": 0.2222,
+          "minimum": 0
+        }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,7 @@ Teknologi: TypeScript, Vinext/Vite, route Next.js, Cloudflare Worker + D1. Root 
 | Struktur dashboard/form/akun | `lib/portfolio/views/{shell-dashboard,transactions-assets,developer-footer}.ts` |
 | Tampilan dasar/responsive | `lib/portfolio/{styles-base,styles-components,styles-responsive,head-links}.ts` |
 | State, transaksi, rumus, backup | `lib/portfolio/scripts/{core-state,trades-profile,render-overview}.ts`; validasi server `lib/{state-validation.ts,financial-validation.js}` |
+| Kalkulator pembelian dan pemilih aset | `lib/portfolio/views/purchase-calculator.ts`, `lib/portfolio/scripts/trades-profile.ts`, `public/purchase-assistant.{js,css}`, `public/purchase-math.mjs`, `public/purchase-fees.json`; acuan dan batasan `docs/development/PURCHASE-ASSISTANT.md`. Fee bukan tarif akun aktual; jangan menebak provider yang belum diverifikasi. |
 | Render aset/harga | `lib/portfolio/scripts/render-prices.ts` |
 | Katalog browser | `lib/portfolio/scripts/{catalog-stocks,catalog-crypto,platform-catalog}.ts`; cari ticker dahulu |
 | Auth browser | `lib/portfolio/scripts/hosted-auth.ts`, `lib/{email-auth-client,google-auth-client}.js` |
@@ -44,7 +45,7 @@ Teknologi: TypeScript, Vinext/Vite, route Next.js, Cloudflare Worker + D1. Root 
 | Panduan/demo | `lib/portfolio/usage-guide.ts`, `lib/demo-portfolio.ts`, `public/{usage-demo,landing-tutorial,landing-cinema,landing-demo-data}.js` |
 | Reset UI | `public/recovery-otp.js` (nama historis; sekarang tautan reset), `lib/auth/reset-handlers.ts` |
 | Hosting/build | `worker/`, `vite.config.ts`, `.openai/hosting.json`, `scripts/{vite,connector-preview}/` |
-| Tes | `scripts/tests/run-offline.mjs` (29 tes); `helpers/templates.mjs` membaca HTML hasil modul langsung |
+| Tes | `scripts/tests/run-offline.mjs` (31 tes); `helpers/templates.mjs` membaca HTML hasil modul langsung |
 
 Peta lengkap: `docs/development/SOURCE-MAP.md`. Jangan memindai seluruh repo jika lokasi fitur sudah tercantum.
 
@@ -68,7 +69,7 @@ Peta lengkap: `docs/development/SOURCE-MAP.md`. Jangan memindai seluruh repo jik
 
 ## Verifikasi
 
-- Dari root checkout: `npm test` (29 regresi offline), `npm run verify:project` (aset/sintaks/config), `node node_modules/typescript/bin/tsc --noEmit --incremental false`, `npm run build`.
+- Dari root checkout: `npm test` (31 regresi offline), `npm run verify:project` (aset/sintaks/config), `node node_modules/typescript/bin/tsc --noEmit --incremental false`, `npm run build`.
 - Tes Node memerlukan `registerHooks` (Node >=22.15; diverifikasi pada 26.7). Runner memasang `helpers/register.mjs` untuk import TypeScript/JSON. Tidak ada monkey-patch pembacaan file.
 - Stub `cloudflare:workers` hanya dalam tes offline dan melempar bila env produksi diakses. Gunakan transport Firebase/email palsu dan database SQLite memori; jangan jalankan skrip registrasi HTTP ke produksi.
 - Sembilan skrip integrasi HTTP/katalog tambahan bukan bagian dari 25 tes offline; jalankan hanya dengan environment lokal yang sesuai. Jangan mengklaim login Google nyata sudah diuji oleh suite offline.
